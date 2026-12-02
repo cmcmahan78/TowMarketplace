@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { currentUser, isAdmin } from "@/lib/auth";
-import { photosOf, tier } from "@/lib/listings";
+import { photosOf, savedIds, tier } from "@/lib/listings";
 import { BOOSTS, UNLOCK_CENTS, money } from "@/lib/pricing";
 import { categoryName } from "@/lib/catalog";
 import { buyBoost, unlockContact } from "@/app/actions/checkout";
 import { setListingStatus } from "@/app/actions/listings";
 import Gallery from "@/components/Gallery";
+import SaveButton from "@/components/SaveButton";
 import { CheckCircle2, Flame, MapPin, MessageSquare, Phone } from "lucide-react";
 import { DealerBadge, HotBadge } from "@/components/Badges";
 
@@ -43,6 +44,7 @@ export default async function ListingPage({ params, searchParams }: P) {
     ? await db.thread.findUnique({ where: { listingId_buyerId: { listingId: id, buyerId: user.id } } })
     : null;
   const t = tier(l);
+  const isSaved = (await savedIds(user?.id)).has(l.id);
 
   const specs: [string, string | null | undefined][] = [
     ["Category", categoryName(l.category)],
@@ -112,7 +114,8 @@ export default async function ListingPage({ params, searchParams }: P) {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
-          <div className="card hidden p-5 lg:block">
+          <div className="card relative hidden p-5 lg:block">
+            {!owner && <div className="absolute right-4 top-4"><SaveButton listingId={l.id} saved={isSaved} back={`/listing/${l.id}`} /></div>}
             {summary}
 
             {owner ? (

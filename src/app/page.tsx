@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { liveWhere } from "@/lib/listings";
+import { liveWhere, savedIds } from "@/lib/listings";
+import { currentUser } from "@/lib/auth";
 import { CATEGORIES } from "@/lib/catalog";
 import ListingCard from "@/components/ListingCard";
 import Grid from "@/components/Grid";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const now = new Date();
+  const saved = await savedIds((await currentUser())?.id);
   const [hot, latest, counts] = await Promise.all([
     db.listing.findMany({
       where: { ...liveWhere(now), featuredUntil: { gt: now } },
@@ -67,7 +69,7 @@ export default async function Home() {
             </div>
             <Link href="/pricing" className="text-sm font-semibold text-brand-deep hover:underline inline-flex items-center gap-1">Feature yours<ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
-          <div className="mt-4"><Grid>{hot.map((l) => <ListingCard key={l.id} l={l} />)}</Grid></div>
+          <div className="mt-4"><Grid>{hot.map((l) => <ListingCard key={l.id} l={l} saved={saved.has(l.id)} back="/" />)}</Grid></div>
         </section>
       )}
 
@@ -78,7 +80,7 @@ export default async function Home() {
         </div>
         <div className="mt-4">
           {latest.length ? (
-            <Grid>{latest.map((l) => <ListingCard key={l.id} l={l} />)}</Grid>
+            <Grid>{latest.map((l) => <ListingCard key={l.id} l={l} saved={saved.has(l.id)} back="/" />)}</Grid>
           ) : (
             <p className="card p-8 text-center text-black/60">No listings yet. <Link href="/sell" className="font-semibold underline">Be the first</Link>.</p>
           )}

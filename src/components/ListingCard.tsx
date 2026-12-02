@@ -4,8 +4,9 @@ import { money } from "@/lib/pricing";
 import { categoryName } from "@/lib/catalog";
 import { photosOf, tier } from "@/lib/listings";
 import { DealerBadge, HotBadge } from "./Badges";
+import SaveButton from "./SaveButton";
 
-export default function ListingCard({ l }: { l: Listing }) {
+export default function ListingCard({ l, saved = false, back = "/browse" }: { l: Listing; saved?: boolean; back?: string }) {
   const photo = photosOf(l)[0];
   const t = tier(l);
   const chips = [
@@ -17,6 +18,7 @@ export default function ListingCard({ l }: { l: Listing }) {
   ].filter(Boolean) as string[];
 
   return (
+    <div className="relative">
     <Link
       href={`/listing/${l.id}`}
       className={`card group block overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg ${
@@ -55,5 +57,10 @@ export default function ListingCard({ l }: { l: Listing }) {
         )}
       </div>
     </Link>
+    {/* Heart sits over the photo, outside the link so it can be its own button */}
+    <div className="pointer-events-none absolute inset-x-0 top-0 hidden aspect-[4/3] md:block">
+      <div className="pointer-events-auto absolute bottom-3 right-3"><SaveButton listingId={l.id} saved={saved} back={back} /></div>
+    </div>
+    </div>
   );
 }

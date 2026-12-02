@@ -140,3 +140,10 @@ export function photosOf(l: Pick<Listing, "photos">): string[] {
     return [];
   }
 }
+
+/** IDs of listings the current user has saved (empty when logged out). */
+export async function savedIds(userId: string | undefined | null): Promise<Set<string>> {
+  if (!userId) return new Set();
+  const rows = await db.savedListing.findMany({ where: { userId }, select: { listingId: true } });
+  return new Set(rows.map((r) => r.listingId));
+}

@@ -34,6 +34,7 @@ model User {
   buyerThreads  Thread[]   @relation("buyer")
   sellerThreads Thread[]   @relation("seller")
   messages      Message[]
+  saved         SavedListing[]
 }
 
 model Listing {
@@ -86,6 +87,7 @@ model Listing {
 
   purchases Purchase[]
   threads   Thread[]
+  savedBy   SavedListing[]
 
   @@index([status, category])
   @@index([status, expiresAt])
@@ -132,4 +134,15 @@ model Message {
   body      String
   createdAt DateTime @default(now())
   readAt    DateTime?
+}
+
+// A buyer's saved ("hearted") listings.
+model SavedListing {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, listingId])
 }
