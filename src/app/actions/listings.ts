@@ -1,0 +1,96 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { requireUser, isAdmin } from "@/lib/auth";
+import { savePhotos } from "@/lib/storage";
+import { CATEGORIES, US_STATES } from "@/lib/catalog";
+import type { FormState } from "./auth";
+
+const optNum = z.preprocess(
+  (v) => (v === "" || v == null ? undefined : Number(String(v).replace(/[,$\s]/g, ""))),
+  z.number().nonnegative().optional(),
+);
+const optStr = z.preprocess((v) => (typeof v === "string" && v.trim() ? v.trim() : undefined), z.string().max(120).optional());
+
+const ListingSchema = z.object({
+  category: z.enum(CATEGORIES.map((c) => c.slug) as [string, ...string[]], { message: "Pick a category" }),
+  title: z.string().trim().min(5, "Title is too short").max(100),
+  description: z.string().trim().min(20, "Add a longer description (20+ characters)").max(8000),
+  price: z.preprocess((v) => Number(String(v).replace(/[,$\s]/g, "")), z.number({ message: "Enter a price" }).positive("Enter a price").max(5_000_000)),
+  openToTrades: z.preprocess((v) => v === "on", z.boolean()),
+  year: optNum, make: optStr, model: optStr, mileage: optNum, engine: optStr, transmission: optStr,
+  drivetrain: optStr, fuel: optStr, gvwr: optNum,
+  cdlRequired: z.preprocess((v) => (v === "yes" ? true : v === "no" ? false : undefined), z.boolean().optional()),
+  bodyMake: optStr, bedLengthFt: optNum, towCapacityLbs: optNum, wheelLiftLbs: optNum,
+  condition: z.preprocess((v) => v || undefined, z.enum(["NEW", "USED", "FOR_PARTS"]).default("USED")),
+  city: z.string().trim().min(2, "Enter a city").max(80),
+  state: z.enum(US_STATES as [string, ...string[]], { message: "Pick a state" }),
+  zip: optStr,
+});
+
+function toData(d: z.infer<typeof ListingSchema>) {
+  const { price, ...rest } = d;
+  return {
+    ...rest,
+    priceCents: Math.round(price * 100),
+    year: d.year != null ? Math.round(d.year) : undefined,
+    mileage: d.mileage != null ? Math.round(d.mileage) : undefined,
+    gvwr: d.gvwr != null ? Math.round(d.gvwr) : undefined,
+    towCapacityLbs: d.towCapacityLbs != null ? Math.round(d.towCapacityLbs) : undefined,
+    wheelLiftLbs: d.wheelLiftLbs != null ? Math.round(d.wheelLiftLbs) : undefined,
+  };
+}
+
+export async function saveListing(_: FormState, fd: FormData): Promise<FormState> {
+  const user = await requireUser("/sell");
+  const parsed = ListingSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const id = String(fd.get("id") || "");
+  const existing = id ? await db.listing.findUnique({ where: { id } }) : null;
+  if (id && (!existing || existing.sellerId !== user.id)) return { error: "Listing not found" };
+
+  let newPhotos: string[] = [];
+  try {
+    newPhotos = await savePhotos(fd.getAll("photos").filter((f): f is File => f instanceof File));
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  const keep = fd.getAll("keepPhotos").map(String);
+  const photos = JSON.stringify([...keep, ...newPhotos].slice(0, 20));
+  if (!existing && newPhotos.length === 0) return { error: "Add at least one photo" };
+
+  const data = { ...toData(parsed.data), photos };
+  if (existing) {
+    await db.listing.update({ where: { id: existing.id }, data });
+    revalidatePath(`/listing/${existing.id}`);
+    redirect(existing.status === "DRAFT" ? `/sell/${existing.id}/publish` : `/dashboard?saved=1`);
+  }
+  const created = await db.listing.create({ data: { ...data, sellerId: user.id } });
+  redirect(`/sell/${created.id}/publish`);
+}
+
+export async function setListingStatus(fd: FormData) {
+  const user = await requireUser();
+  const id = String(fd.get("id"));
+  const status = String(fd.get("status"));
+  const l = await db.listing.findUnique({ where: { id } });
+  if (!l) return;
+  const admin = isAdmin(user.email);
+  if (l.sellerId !== user.id && !admin) return;
+  const allowed = admin ? ["SOLD", "REMOVED", "ACTIVE"] : ["SOLD"];
+  if (!allowed.includes(status)) return;
+  await db.listing.update({ where: { id }, data: { status } });
+  revalidatePath("/dashboard");
+  revalidatePath("/admin");
+  revalidatePath(`/listing/${id}`);
+}
+
+export async function deleteDraft(fd: FormData) {
+  const user = await requireUser();
+  const id = String(fd.get("id"));
+  await db.listing.deleteMany({ where: { id, sellerId: user.id, status: "DRAFT" } });
+  revalidatePath("/dashboard");
+}
