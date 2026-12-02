@@ -1,4 +1,6 @@
 // TowTruckMarket data model (Postgres; production runs on Supabase).
+// Every table must have Row Level Security enabled in its migration (see the lock_tables_rls migration),
+// otherwise Supabase's public data API exposes it.
 
 generator client {
   provider = "prisma-client-js"

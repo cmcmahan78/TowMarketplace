@@ -9,7 +9,7 @@ What's left to take the site from "working on a test server" to "live at towtruc
 - [ ] **Business basics**: an LLC (or other entity) and a business bank account, because Stripe pays out to it.
 - [ ] **Stripe**: create an account, finish identity and bank verification, and turn on the Customer Portal (for dealer billing).
 - [ ] **Google Cloud**: create a project, set up the OAuth consent screen (app name, logo, support email, privacy and terms links), then create an OAuth client ID of type "Web application" with redirect URI `https://towtruckmarket.com/api/auth/google/callback`.
-- [x] **Database and photo storage**: Supabase (you already have an account). Create a new project for TowTruckMarket.
+- [x] **Database and photo storage**: Supabase project **TowMarketplace** (US East). Tables created, every table locked against Supabase's public data API (tested), and the public `listing-photos` bucket created.
 - [ ] **App hosting**: Supabase doesn't run the website itself. Use wherever your other projects run (Vercel is the usual partner for Supabase; Railway or Render also work).
 - [ ] **Email sending** (Resend or Postmark, free tier to start), for password resets and notifications. Supabase only sends its own sign-in emails, so a separate service is still needed.
 - [ ] **Support email address**, e.g. support@towtruckmarket.com.
@@ -41,7 +41,7 @@ Already done: listings, search and filters, Hot Listings boost, dealer plan, $1 
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | from Google Cloud |
 | `ADMIN_EMAILS` | your email |
 
-- [ ] Run `npm run db:migrate` (creates the tables) and `npm run supabase:setup` (creates the photo bucket). On Vercel, migrations run automatically on each deploy.
+- [x] Tables and photo bucket are set up on Supabase. Future database changes run with `npm run db:migrate` (automatic on each Vercel deploy). Every new table needs `ENABLE ROW LEVEL SECURITY` in its migration.
 - [ ] Point the domain's DNS at the host (HTTPS certificate is automatic).
 - [ ] Add the Stripe webhook: `https://towtruckmarket.com/api/stripe/webhook` with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `customer.subscription.deleted`.
 
