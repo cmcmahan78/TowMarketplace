@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { parseFilters, savedIds, searchListings } from "@/lib/listings";
 import { currentUser } from "@/lib/auth";
+import { trendingIds } from "@/lib/trending";
 import { BODY_MAKES, CATEGORIES, TRUCK_MAKES, US_STATES, categoryName } from "@/lib/catalog";
 import ListingCard from "@/components/ListingCard";
 import FilterPanel from "@/components/FilterPanel";
@@ -16,7 +17,7 @@ export default async function Browse({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const f = parseFilters(sp);
   const res = await searchListings(f);
-  const saved = await savedIds((await currentUser())?.id);
+  const [saved, trending] = await Promise.all([savedIds((await currentUser())?.id), trendingIds()]);
   const activeFilters = ["category", "make", "bodyMake", "state", "minPrice", "maxPrice", "minYear", "maxYear", "maxMileage", "cdl", "condition", "trades"]
     .filter((k) => typeof sp[k] === "string" && sp[k]).length;
   const qs = (patch: Record<string, string | number | undefined>) => {
@@ -83,7 +84,7 @@ export default async function Browse({ searchParams }: { searchParams: SP }) {
           </div>
           {res.items.length ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {res.items.map((l) => <ListingCard key={l.id} l={l} saved={saved.has(l.id)} back={qs({})} />)}
+              {res.items.map((l) => <ListingCard key={l.id} l={l} saved={saved.has(l.id)} back={qs({})} trending={trending.has(l.id)} />)}
             </div>
           ) : (
             <div className="card p-10 text-center text-black/60">No listings match those filters. Try widening your search.</div>

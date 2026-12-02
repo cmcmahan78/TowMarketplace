@@ -3,10 +3,10 @@ import type { Listing } from "@prisma/client";
 import { money } from "@/lib/pricing";
 import { categoryName } from "@/lib/catalog";
 import { photosOf, tier } from "@/lib/listings";
-import { DealerBadge, HotBadge } from "./Badges";
+import { DealerBadge, HotBadge, TrendingBadge } from "./Badges";
 import SaveButton from "./SaveButton";
 
-export default function ListingCard({ l, saved = false, back = "/browse" }: { l: Listing; saved?: boolean; back?: string }) {
+export default function ListingCard({ l, saved = false, back = "/browse", trending = false }: { l: Listing; saved?: boolean; back?: string; trending?: boolean }) {
   const photo = photosOf(l)[0];
   const t = tier(l);
   const chips = [
@@ -37,6 +37,7 @@ export default function ListingCard({ l, saved = false, back = "/browse" }: { l:
         </span>
         <div className="absolute right-2 top-2 flex flex-col items-end gap-1">
           {t >= 1 && <HotBadge />}
+          {trending && <TrendingBadge />}
           {l.isDealer && <DealerBadge />}
         </div>
       </div>

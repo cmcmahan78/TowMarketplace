@@ -3,6 +3,7 @@ import { Heart } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import ListingCard from "@/components/ListingCard";
+import { trendingIds } from "@/lib/trending";
 
 export const metadata = { title: "Saved" };
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ export default async function Saved() {
     orderBy: { createdAt: "desc" },
   });
   const now = new Date();
+  const trending = await trendingIds();
   const live = rows.filter((r) => r.listing.status === "ACTIVE" && r.listing.expiresAt && r.listing.expiresAt > now);
   const gone = rows.length - live.length;
 
@@ -31,7 +33,7 @@ export default async function Saved() {
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {live.map((r) => <ListingCard key={r.listingId} l={r.listing} saved back="/saved" />)}
+          {live.map((r) => <ListingCard key={r.listingId} l={r.listing} saved back="/saved" trending={trending.has(r.listingId)} />)}
         </div>
       )}
       {gone > 0 && <p className="mt-6 text-sm text-black/50">{gone} saved listing{gone === 1 ? " has" : "s have"} sold or expired and {gone === 1 ? "is" : "are"} hidden.</p>}

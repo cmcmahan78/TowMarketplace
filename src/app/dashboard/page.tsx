@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { money, DEALER_PLAN } from "@/lib/pricing";
 import { photosOf, tier } from "@/lib/listings";
+import { trendingIds } from "@/lib/trending";
 import { dealerAllowance, stripeEnabled } from "@/lib/payments";
 import { deleteListing, setListingStatus } from "@/app/actions/listings";
 import { manageBilling } from "@/app/actions/checkout";
@@ -29,7 +30,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const today = new Date(now.toISOString().slice(0, 10));
   const since30 = new Date(today.getTime() - 29 * DAY);
 
-  const [listings, threads, stats, dealer, purchases] = await Promise.all([
+  const [listings, threads, stats, dealer, purchases, trending] = await Promise.all([
     db.listing.findMany({
       where: { sellerId: user.id, status: { not: "DELETED" } },
       orderBy: { createdAt: "desc" },
@@ -43,6 +44,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     db.listingDailyStat.findMany({ where: { listing: { sellerId: user.id }, day: { gte: since30 } } }),
     dealerAllowance(user.id),
     db.purchase.findMany({ where: { userId: user.id, status: "PAID" }, orderBy: { paidAt: "desc" }, take: 10, include: { listing: true } }),
+    trendingIds(),
   ]);
 
   const statusOf = (l: (typeof listings)[number]) =>
@@ -164,6 +166,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className={`rounded px-2 py-0.5 text-xs font-bold ${badge[st]}`}>{label[st] ?? st}</span>
+                    {trending.has(l.id) && <span className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white"><TrendingUp className="h-3 w-3" aria-hidden />Trending: buyers are paying attention</span>}
                     {hot && <span className="inline-flex items-center gap-1 rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white"><Flame className="h-3 w-3" aria-hidden />Hot until {l.featuredUntil?.toLocaleDateString()}</span>}
                   </div>
                   <Link href={`/listing/${l.id}`} className="mt-1 block truncate font-semibold hover:underline">{l.title}</Link>

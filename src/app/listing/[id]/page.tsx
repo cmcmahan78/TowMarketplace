@@ -12,7 +12,8 @@ import Gallery from "@/components/Gallery";
 import SaveButton from "@/components/SaveButton";
 import ViewBeacon from "@/components/ViewBeacon";
 import { CheckCircle2, Flame, MapPin, MessageSquare, Phone } from "lucide-react";
-import { DealerBadge, HotBadge } from "@/components/Badges";
+import { DealerBadge, HotBadge, TrendingBadge } from "@/components/Badges";
+import { trendingIds } from "@/lib/trending";
 
 export const dynamic = "force-dynamic";
 type P = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> };
@@ -45,7 +46,7 @@ export default async function ListingPage({ params, searchParams }: P) {
     ? await db.thread.findUnique({ where: { listingId_buyerId: { listingId: id, buyerId: user.id } } })
     : null;
   const t = tier(l);
-  const isSaved = (await savedIds(user?.id)).has(l.id);
+  const [isSaved, isTrending] = await Promise.all([savedIds(user?.id).then((s) => s.has(l.id)), trendingIds().then((s) => s.has(l.id))]);
 
   const specs: [string, string | null | undefined][] = [
     ["Category", categoryName(l.category)],
@@ -68,9 +69,10 @@ export default async function ListingPage({ params, searchParams }: P) {
 
   const summary = (
     <>
-      {(t >= 1 || l.isDealer) && (
+      {(t >= 1 || l.isDealer || isTrending) && (
         <div className="mb-2 flex flex-wrap gap-1.5">
           {t >= 1 && <HotBadge label="Hot listing" />}
+          {isTrending && <TrendingBadge />}
           {l.isDealer && <DealerBadge dark />}
         </div>
       )}
