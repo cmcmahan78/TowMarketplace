@@ -6,6 +6,8 @@ import { photosOf, tier } from "@/lib/listings";
 import { dealerAllowance, stripeEnabled } from "@/lib/payments";
 import { deleteDraft } from "@/app/actions/listings";
 import { manageBilling } from "@/app/actions/checkout";
+import { Flame } from "lucide-react";
+import { DealerBadge } from "@/components/Badges";
 
 export const metadata = { title: "My listings" };
 export const dynamic = "force-dynamic";
@@ -37,7 +39,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <div className="card mt-4 flex flex-wrap items-center gap-3 p-4 text-sm">
         {dealer.active ? (
           <>
-            <span className="rounded bg-navy px-2 py-0.5 text-xs font-bold text-white">✓ DEALER</span>
+            <DealerBadge dark />
             <span>{dealer.listingsLeft}/{DEALER_PLAN.listingsPerMonth} listings and {dealer.boostsLeft}/{DEALER_PLAN.freeBoostsPerMonth} free boosts left · renews {dealer.until?.toLocaleDateString()}</span>
             {stripeEnabled() && user.stripeCustomerId && (
               <form action={manageBilling} className="ml-auto"><button className="btn-ghost">Manage billing</button></form>
@@ -76,7 +78,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 {(st === "DRAFT" || st === "EXPIRED" || st === "ACTIVE") && (
                   <Link href={`/sell/${l.id}/publish`} className="btn-dark">{st === "DRAFT" ? "Publish" : st === "EXPIRED" ? "Relist" : "Extend"}</Link>
                 )}
-                {st === "ACTIVE" && <Link href={`/listing/${l.id}`} className="btn-primary">🔥 Feature</Link>}
+                {st === "ACTIVE" && <Link href={`/listing/${l.id}`} className="btn-primary"><Flame className="h-4 w-4" aria-hidden />Feature</Link>}
                 {st === "DRAFT" && (
                   <form action={deleteDraft}><input type="hidden" name="id" value={l.id} /><button className="btn-ghost text-red-700">Delete</button></form>
                 )}

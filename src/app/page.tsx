@@ -7,6 +7,7 @@ import Grid from "@/components/Grid";
 import HeroCarousel from "@/components/HeroCarousel";
 import CategoryCard from "@/components/CategoryCard";
 import { LISTING_PLANS, money } from "@/lib/pricing";
+import { ArrowRight, Flame } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -27,18 +28,18 @@ export default async function Home() {
     <>
       <section className="relative overflow-hidden bg-navy text-white">
         <HeroCarousel />
-        <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-8 md:py-28">
+        <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-6 md:py-28">
           <div className="max-w-xl">
-            <p className="text-sm font-semibold uppercase tracking-widest text-brand-sky">Tow trucks · Wreckers · Rotators · Equipment</p>
-            <h1 className="display mt-3 text-5xl font-extrabold leading-[0.95] drop-shadow md:text-7xl">
+            <p className="hidden text-sm font-semibold uppercase tracking-widest text-brand-sky sm:block">Tow trucks · Wreckers · Rotators · Equipment</p>
+            <h1 className="display text-[2.6rem] font-extrabold leading-[0.95] drop-shadow sm:mt-3 sm:text-5xl md:text-7xl">
               Find your next truck.<br /><span className="text-brand-sky">Sell your last one.</span>
             </h1>
-            <p className="mt-5 max-w-lg text-lg text-white/85">
+            <p className="mt-5 hidden max-w-lg text-lg text-white/85 sm:block">
               The marketplace made for the towing industry. Every listing has the details tow operators actually need:
               body make, bed length, wheel-lift rating, capacity and CDL.
             </p>
-            <form action="/browse" className="mt-7 flex max-w-lg gap-2">
-              <input name="q" placeholder="Search: Jerr-Dan rollback, F-550, 50 ton rotator…" className="input flex-1 text-navy" />
+            <form action="/browse" className="mt-5 flex max-w-lg gap-2 sm:mt-7">
+              <input name="q" placeholder="Try “Jerr-Dan rollback” or “rotator”" className="input flex-1 text-navy" />
               <button className="btn-primary">Search</button>
             </form>
             <div className="mt-4 flex gap-3">
@@ -61,10 +62,10 @@ export default async function Home() {
         <section className="mx-auto max-w-7xl px-4 pt-12">
           <div className="flex items-end justify-between">
             <div>
-              <h2 className="display text-3xl font-bold">🔥 Hot listings</h2>
+              <h2 className="display flex items-center gap-2 text-3xl font-bold"><Flame className="h-7 w-7 text-red-600" aria-hidden />Hot listings</h2>
               <p className="text-sm text-black/60">Featured trucks getting extra attention right now.</p>
             </div>
-            <Link href="/pricing" className="text-sm font-semibold text-brand-deep hover:underline">Feature yours →</Link>
+            <Link href="/pricing" className="text-sm font-semibold text-brand-deep hover:underline inline-flex items-center gap-1">Feature yours<ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
           <div className="mt-4"><Grid>{hot.map((l) => <ListingCard key={l.id} l={l} />)}</Grid></div>
         </section>
@@ -73,7 +74,7 @@ export default async function Home() {
       <section className="mx-auto max-w-7xl px-4 pt-12">
         <div className="flex items-end justify-between">
           <h2 className="display text-3xl font-bold">Just listed</h2>
-          <Link href="/browse?sort=newest" className="text-sm font-semibold text-brand-deep hover:underline">View all →</Link>
+          <Link href="/browse?sort=newest" className="text-sm font-semibold text-brand-deep hover:underline inline-flex items-center gap-1">View all<ArrowRight className="h-4 w-4" aria-hidden /></Link>
         </div>
         <div className="mt-4">
           {latest.length ? (

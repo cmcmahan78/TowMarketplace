@@ -3,6 +3,7 @@ import { DEALER_PLAN, money } from "@/lib/pricing";
 import { currentUser, isDealer } from "@/lib/auth";
 import { becomeDealer } from "@/app/actions/checkout";
 import { stripeEnabled } from "@/lib/payments";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 export const metadata = { title: "Dealer membership" };
 
@@ -11,7 +12,7 @@ export default async function Dealers() {
   const perks = [
     [`${DEALER_PLAN.listingsPerMonth} listings every month`, "Post up to 20 trucks or pieces of equipment each month with no per-listing fees."],
     [`${DEALER_PLAN.listingDays}-day listings`, "Every dealer listing runs a full 60 days, so your inventory stays in front of buyers longer."],
-    ["Dealer badge", "Your listings carry a ✓ Dealer badge so buyers know they're dealing with a pro."],
+    ["Dealer badge", "Your listings carry a verified Dealer badge so buyers know they're dealing with a pro."],
     [`${DEALER_PLAN.freeBoostsPerMonth} free Hot Listing boosts a month`, "Put a truck on the home page and above regular listings at no extra cost."],
     ["Cancel anytime", "Manage your card or cancel from your dashboard. No contracts."],
   ];
@@ -29,12 +30,12 @@ export default async function Dealers() {
       <div className="mx-auto max-w-4xl px-4 py-10">
         <ul className="grid gap-3 sm:grid-cols-2">
           {perks.map(([t, d]) => (
-            <li key={t} className="card p-5"><p className="font-semibold">✓ {t}</p><p className="mt-1 text-sm text-black/60">{d}</p></li>
+            <li key={t} className="card p-5"><p className="flex items-center gap-2 font-semibold"><CheckCircle2 className="h-5 w-5 flex-none text-brand" aria-hidden />{t}</p><p className="mt-1 text-sm text-black/60">{d}</p></li>
           ))}
         </ul>
         <div className="mt-8">
           {isDealer(user) ? (
-            <Link href="/dashboard" className="btn-dark py-3.5 text-base">You&apos;re a dealer. Go to your dashboard →</Link>
+            <Link href="/dashboard" className="btn-dark py-3.5 text-base">You&apos;re a dealer. Go to your dashboard<ArrowRight className="h-4 w-4" aria-hidden /></Link>
           ) : (
             <form action={becomeDealer}>
               <button className="btn-primary py-3.5 text-base">Become a dealer: {money(DEALER_PLAN.cents)}/mo</button>
@@ -44,7 +45,7 @@ export default async function Dealers() {
               </p>
             </form>
           )}
-          <p className="mt-6 text-sm">Just selling one truck? <Link href="/sell" className="font-semibold underline">List a single vehicle →</Link></p>
+          <p className="mt-6 text-sm">Just selling one truck? <Link href="/sell" className="font-semibold underline">List a single vehicle</Link></p>
         </div>
       </div>
     </div>

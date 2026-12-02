@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 const SLIDES = [
   { src: "/hero/heavy-wrecker.webp", alt: "White heavy-duty integrated wrecker with a red boom", caption: "Heavy-duty wreckers", href: "/browse?category=wrecker-heavy", pos: "60% 55%" },
@@ -33,17 +34,17 @@ export default function HeroCarousel() {
       <div className="absolute inset-0 bg-gradient-to-t from-navy/70 via-transparent to-transparent md:bg-gradient-to-r md:from-navy/95 md:via-navy/65 md:to-transparent" />
 
       <div className="absolute bottom-3 right-3 z-10 md:bottom-5 md:right-4 flex items-center gap-3">
-        <a href={SLIDES[i].href} className="hidden rounded-full bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur hover:bg-black/75 sm:block">
-          {SLIDES[i].caption} →
+        <a href={SLIDES[i].href} className="hidden items-center gap-1 rounded-full bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur hover:bg-black/75 sm:inline-flex">
+          {SLIDES[i].caption}<ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </a>
-        <button onClick={() => go(-1)} aria-label="Previous photo" className="h-9 w-9 rounded-full bg-black/55 text-white backdrop-blur hover:bg-black/75">‹</button>
+        <button onClick={() => go(-1)} aria-label="Previous photo" className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur hover:bg-black/75"><ChevronLeft className="h-5 w-5" aria-hidden /></button>
         <div className="flex gap-1.5">
           {SLIDES.map((s, n) => (
             <button key={s.src} onClick={() => setI(n)} aria-label={`Show photo ${n + 1}`} aria-current={n === i}
               className={`h-2 rounded-full transition-all ${n === i ? "w-6 bg-white" : "w-2 bg-white/60 hover:bg-white"}`} />
           ))}
         </div>
-        <button onClick={() => go(1)} aria-label="Next photo" className="h-9 w-9 rounded-full bg-black/55 text-white backdrop-blur hover:bg-black/75">›</button>
+        <button onClick={() => go(1)} aria-label="Next photo" className="flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur hover:bg-black/75"><ChevronRight className="h-5 w-5" aria-hidden /></button>
       </div>
     </div>
   );

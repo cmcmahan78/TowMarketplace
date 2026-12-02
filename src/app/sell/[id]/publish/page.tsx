@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { BOOSTS, DEALER_PLAN, LISTING_PLANS, money } from "@/lib/pricing";
 import { dealerAllowance, stripeEnabled } from "@/lib/payments";
 import { publishListing } from "@/app/actions/checkout";
+import { ArrowRight, Flame } from "lucide-react";
 
 export const metadata = { title: "Publish your listing" };
 
@@ -49,7 +50,7 @@ export default async function Publish({ params, searchParams }: { params: Promis
         <label className="flex cursor-pointer items-start gap-4 rounded-xl border-2 border-blue-200 bg-blue-50/60 p-5 transition has-[:checked]:border-brand has-[:checked]:bg-blue-50">
           <input type="checkbox" name="boost" value="FEATURED" className="mt-1.5 h-5 w-5 flex-none accent-[#1d5bd8]" />
           <span>
-            <span className="block text-lg font-semibold">🔥 {BOOSTS.FEATURED.label}</span>
+            <span className="flex items-center gap-1.5 text-lg font-semibold"><Flame className="h-5 w-5 text-red-600" aria-hidden />{BOOSTS.FEATURED.label}</span>
             <span className="mt-1 block text-black/70">{BOOSTS.FEATURED.blurb}</span>
             <span className="mt-2 block font-semibold text-brand">
               {dealer.boostsLeft > 0
@@ -59,7 +60,7 @@ export default async function Publish({ params, searchParams }: { params: Promis
           </span>
         </label>
 
-        <button className="btn-primary w-full py-3.5 text-base">Continue to payment →</button>
+        <button className="btn-primary w-full py-3.5 text-base">Continue to payment<ArrowRight className="h-5 w-5" aria-hidden /></button>
         <p className="text-center text-xs text-black/50">
           {stripeEnabled() ? "Secure checkout by Stripe. Your listing goes live as soon as payment clears." : "Demo mode: no real card is charged."}
           {" "}Listing fees are non-refundable once published. See the <Link href="/refund-policy" className="underline">refund policy</Link>.

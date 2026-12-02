@@ -10,21 +10,21 @@
   --font-display: "Barlow Condensed", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body { background: #f5f8fc; color: var(--color-navy); }
 
 .accent-bar {
   background: linear-gradient(90deg, var(--color-brand-deep), var(--color-brand) 50%, var(--color-brand-sky));
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition select-none active:scale-[0.98] disabled:opacity-50;
 }
 @utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-deep; }
 @utility btn-white { @apply btn bg-white text-brand hover:bg-blue-50; }
 @utility btn-dark { @apply btn bg-navy text-white hover:bg-navy-soft; }
 @utility btn-ghost { @apply btn border border-black/15 bg-white text-navy hover:bg-black/5; }
 @utility input {
-  @apply w-full rounded-lg border border-black/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/25;
+  @apply min-h-11 w-full rounded-lg border border-black/15 bg-white px-3 py-2.5 text-base outline-none sm:text-sm focus:border-brand focus:ring-2 focus:ring-brand/25;
 }
 @utility label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-black/60; }
 @utility card { @apply rounded-xl border border-black/10 bg-white; }

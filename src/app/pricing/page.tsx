@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BOOSTS, DEALER_PLAN, LISTING_PLANS, UNLOCK_CENTS, money } from "@/lib/pricing";
+import { Flame } from "lucide-react";
 
 export const metadata = { title: "Pricing" };
 
@@ -22,7 +23,7 @@ export default function Pricing() {
 
       <h2 className="display mt-10 text-3xl font-bold">Want more eyes?</h2>
       <div className="card mt-3 p-6 ring-2 ring-brand">
-        <p className="font-semibold">🔥 {BOOSTS.FEATURED.label}</p>
+        <p className="flex items-center gap-1.5 font-semibold"><Flame className="h-5 w-5 text-red-600" aria-hidden />{BOOSTS.FEATURED.label}</p>
         <p className="display text-5xl font-extrabold">+{money(BOOSTS.FEATURED.cents, true)}<span className="text-lg font-semibold text-black/50"> for {BOOSTS.FEATURED.days} days</span></p>
         <p className="mt-2 text-sm text-black/60">{BOOSTS.FEATURED.blurb}</p>
       </div>

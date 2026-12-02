@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import MobileNav from "@/components/MobileNav";
 
 export const metadata: Metadata = {
   title: { default: "TowTruckMarket — Tow Trucks & Towing Equipment for Sale", template: "%s · TowTruckMarket" },
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "TowTruckMarket", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#1d5bd8", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
+        <MobileNav />
       </body>
     </html>
   );

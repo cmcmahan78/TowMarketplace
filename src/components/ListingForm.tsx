@@ -3,6 +3,7 @@ import { useActionState, useState } from "react";
 import type { Listing } from "@prisma/client";
 import { saveListing } from "@/app/actions/listings";
 import { BODY_MAKES, CATEGORIES, TRUCK_MAKES, US_STATES } from "@/lib/catalog";
+import { Camera, X } from "lucide-react";
 
 type L = Partial<Listing> & { photoList?: string[] };
 
@@ -101,7 +102,7 @@ export default function ListingForm({ listing }: { listing?: L }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p} alt="" className="h-full w-full object-cover" />
               <button type="button" onClick={() => setKeep(keep.filter((x) => x !== p))}
-                className="absolute right-1 top-1 rounded bg-black/70 px-1.5 text-xs text-white">✕</button>
+                aria-label="Remove photo" className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white"><X className="h-4 w-4" aria-hidden /></button>
             </div>
           ))}
           {previews.map((p) => (
@@ -109,13 +110,18 @@ export default function ListingForm({ listing }: { listing?: L }) {
             <img key={p} src={p} alt="" className="aspect-square rounded-md object-cover opacity-80" />
           ))}
         </div>
-        <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple className="block w-full text-sm"
-          onChange={(e) => setPreviews(Array.from(e.target.files ?? []).map((f) => URL.createObjectURL(f)))} />
+        <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-brand/40 bg-blue-50/50 p-4 text-center active:bg-blue-50">
+          <Camera className="h-7 w-7 text-brand" aria-hidden />
+          <span className="font-semibold text-brand">{previews.length ? `${previews.length} photo${previews.length > 1 ? "s" : ""} selected. Tap to change.` : "Add photos"}</span>
+          <span className="text-xs text-black/55">Take new ones or choose from your gallery</span>
+          <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple className="sr-only"
+            onChange={(e) => setPreviews(Array.from(e.target.files ?? []).map((f) => URL.createObjectURL(f)))} />
+        </label>
       </section>
 
       {state?.error && <p className="rounded-lg bg-red-100 p-3 text-sm font-medium text-red-800">{state.error}</p>}
       <button disabled={pending} className="btn-primary w-full py-3.5 text-base">
-        {pending ? "Saving…" : listing?.id ? "Save changes" : "Continue to publish →"}
+        {pending ? "Saving…" : listing?.id ? "Save changes" : "Continue to publish"}
       </button>
     </form>
   );

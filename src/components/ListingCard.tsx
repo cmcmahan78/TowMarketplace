@@ -3,6 +3,7 @@ import type { Listing } from "@prisma/client";
 import { money } from "@/lib/pricing";
 import { categoryName } from "@/lib/catalog";
 import { photosOf, tier } from "@/lib/listings";
+import { DealerBadge, HotBadge } from "./Badges";
 
 export default function ListingCard({ l }: { l: Listing }) {
   const photo = photosOf(l)[0];
@@ -33,8 +34,8 @@ export default function ListingCard({ l }: { l: Listing }) {
           {money(l.priceCents)}
         </span>
         <div className="absolute right-2 top-2 flex flex-col items-end gap-1">
-          {t >= 1 && <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white">🔥 Hot</span>}
-          {l.isDealer && <span className="rounded bg-white px-2 py-0.5 text-xs font-bold text-navy">✓ Dealer</span>}
+          {t >= 1 && <HotBadge />}
+          {l.isDealer && <DealerBadge />}
         </div>
       </div>
       <div className="p-3">
