@@ -2,13 +2,23 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { login, signup } from "@/app/actions/auth";
+import GoogleButton from "./GoogleButton";
 
-export default function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: string }) {
+export default function AuthForm({ mode, next, error }: { mode: "login" | "signup"; next?: string; error?: string }) {
   const [state, action, pending] = useActionState(mode === "login" ? login : signup, undefined);
   const q = next ? `?next=${encodeURIComponent(next)}` : "";
   return (
     <form action={action} className="card mx-auto mt-10 max-w-md space-y-4 p-6">
       <h1 className="display text-3xl font-bold">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
+      {error && (
+        <p role="alert" className="rounded bg-red-100 p-2 text-sm text-red-800">
+          {error === "google_unavailable" ? "Google sign-in isn't set up on this site yet. Use your email instead." : "Google sign-in didn't finish. Please try again."}
+        </p>
+      )}
+      <GoogleButton next={next} />
+      <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-black/40">
+        <span className="h-px flex-1 bg-black/10" />or use your email<span className="h-px flex-1 bg-black/10" />
+      </div>
       <input type="hidden" name="next" value={next ?? ""} />
       {mode === "signup" && (
         <>

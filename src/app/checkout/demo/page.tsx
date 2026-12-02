@@ -2,11 +2,11 @@ import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { money } from "@/lib/pricing";
-import { describe, stripeEnabled } from "@/lib/payments";
+import { demoPaymentsAllowed, describe } from "@/lib/payments";
 import { demoPay } from "@/app/actions/checkout";
 
 export default async function DemoCheckout({ searchParams }: { searchParams: Promise<{ pid?: string }> }) {
-  if (stripeEnabled()) redirect("/");
+  if (!demoPaymentsAllowed()) redirect("/");
   const { pid } = await searchParams;
   const user = await requireUser();
   const p = pid ? await db.purchase.findUnique({ where: { id: pid }, include: { listing: true } }) : null;

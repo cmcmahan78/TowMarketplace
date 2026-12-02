@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { BOOSTS, DEALER_PLAN, LISTING_PLANS, UNLOCK_CENTS, type ListingPlanKey } from "@/lib/pricing";
-import { dealerAllowance, fulfillPurchase, startCheckout, stripeEnabled } from "@/lib/payments";
+import { dealerAllowance, demoPaymentsAllowed, fulfillPurchase, startCheckout, stripeEnabled } from "@/lib/payments";
 
 const DAY = 86_400_000;
 
@@ -102,7 +102,7 @@ export async function manageBilling() {
 
 /** Demo mode only (no Stripe key configured): mark a purchase paid. */
 export async function demoPay(fd: FormData) {
-  if (stripeEnabled()) redirect("/");
+  if (!demoPaymentsAllowed()) redirect("/");
   const user = await requireUser();
   const pid = String(fd.get("pid"));
   const p = await db.purchase.findUnique({ where: { id: pid } });

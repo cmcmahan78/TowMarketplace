@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BadgeCheck, ChevronRight, CircleDollarSign, HelpCircle, LayoutList, LogOut, MessageSquare, Plus, Shield } from "lucide-react";
 import { requireUser, isAdmin, isDealer } from "@/lib/auth";
 import { logout } from "@/app/actions/auth";
+import ProfileForm from "@/components/ProfileForm";
 
 export const metadata = { title: "Account" };
 
@@ -37,6 +38,7 @@ export default async function Account() {
           </Link>
         ))}
       </nav>
+      <ProfileForm name={user.name} companyName={user.companyName} phone={user.phone} />
       <form action={logout} className="mt-4">
         <button className="btn-ghost w-full"><LogOut className="h-4 w-4" aria-hidden />Log out</button>
       </form>

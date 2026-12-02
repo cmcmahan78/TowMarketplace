@@ -4,7 +4,13 @@ import { SignJWT, jwtVerify } from "jose";
 import { db } from "./db";
 
 const COOKIE = "ttm_session";
-const key = () => new TextEncoder().encode(process.env.AUTH_SECRET || "dev-secret-change-me");
+const key = () => {
+  const secret = process.env.AUTH_SECRET;
+  // On the live site a real secret is required; the fallback is for local development only.
+  if (process.env.NODE_ENV === "production" && (!secret || secret.length < 32 || secret.startsWith("change-me")))
+    throw new Error("AUTH_SECRET must be set to a long random value (openssl rand -hex 32) in production.");
+  return new TextEncoder().encode(secret || "dev-secret-change-me");
+};
 
 export async function createSession(userId: string) {
   const token = await new SignJWT({ sub: userId })

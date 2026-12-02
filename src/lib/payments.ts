@@ -3,6 +3,8 @@ import { db } from "./db";
 import { BOOSTS, DEALER_PLAN, LISTING_PLANS, type BoostKind, type ListingPlanKey } from "./pricing";
 
 export const stripeEnabled = () => !!process.env.STRIPE_SECRET_KEY;
+/** Demo payments (the "simulate payment" button) are for local testing only, never on the live site. */
+export const demoPaymentsAllowed = () => !stripeEnabled() && (process.env.NODE_ENV !== "production" || process.env.ALLOW_DEMO_PAYMENTS === "1");
 let _stripe: Stripe | null = null;
 export function stripe() {
   if (!_stripe) _stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
@@ -22,7 +24,10 @@ export async function startCheckout(purchaseId: string): Promise<string> {
     where: { id: purchaseId },
     include: { user: true, listing: true },
   });
-  if (!stripeEnabled()) return `/checkout/demo?pid=${p.id}`;
+  if (!stripeEnabled()) {
+    if (!demoPaymentsAllowed()) throw new Error("Payments are not set up: add STRIPE_SECRET_KEY.");
+    return `/checkout/demo?pid=${p.id}`;
+  }
 
   const description = describe(p.kind, p.option, p.listing?.title);
   const common = {

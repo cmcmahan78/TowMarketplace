@@ -45,12 +45,15 @@ With no Stripe key set, the site runs in **demo payment mode**: a "Simulate succ
 
 ## Going live: checklist
 
+The full launch plan is in [LAUNCH.md](LAUNCH.md).
+
 1. **Buy the domain** towtruckmarket.com (Cloudflare, Porkbun or Namecheap).
 2. **Database:** create a Postgres database (Neon, Supabase or Railway). In `prisma/schema.prisma` change `provider = "sqlite"` to `"postgresql"` and set `DATABASE_URL`.
 3. **Photo storage:** uploads currently go to the server's disk (`uploads/`). That works on a VPS (Railway, Render, Fly.io with a volume) but not on Vercel. For Vercel, swap `src/lib/storage.ts` to Cloudflare R2, S3 or Vercel Blob.
 4. **Stripe:** create an account. Set `STRIPE_SECRET_KEY`. Add a webhook pointing at `https://towtruckmarket.com/api/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid` and `customer.subscription.deleted`, then set `STRIPE_WEBHOOK_SECRET`. Turn on the Customer Portal in Stripe settings. Create promo codes such as `FOUNDINGDEALER` (100% off, first month) for dealer launch offers.
-5. Set `AUTH_SECRET` (generate it with `openssl rand -hex 32`), `APP_URL=https://towtruckmarket.com`, and `ADMIN_EMAILS`.
-6. Deploy with `npm run build` and `npm start`.
+5. **Google sign-in:** in Google Cloud create an OAuth client (Web application) with redirect URI `https://towtruckmarket.com/api/auth/google/callback`, then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Without them the Google button shows a "not set up yet" message.
+6. Set `AUTH_SECRET` (generate it with `openssl rand -hex 32`), `APP_URL=https://towtruckmarket.com`, and `ADMIN_EMAILS`.
+7. Deploy with `npm run build` and `npm start`.
 
 ## Tech
 
@@ -60,7 +63,6 @@ Next.js 15 (App Router, server actions), React 19, Tailwind CSS 4, Prisma (SQLit
 
 - Native iOS/Android apps (Expo/React Native) on top of the same backend, or wrap the PWA with Capacitor for the app stores
 - Email notifications (new message, listing about to expire) via Resend or Postmark
-- Google sign-in
 - Saved searches with alerts
 - Search by distance from a ZIP code
 - Photo resizing and compression
