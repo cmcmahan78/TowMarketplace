@@ -18,10 +18,10 @@ What's left to take the site from "working on a test server" to "live at towtruc
 
 - [x] Switch the database to Postgres (Supabase), with migrations.
 - [x] Photo storage on Supabase Storage (`npm run supabase:setup` creates the bucket once).
-- [ ] **If hosting on Vercel:** send photos from the browser straight to Supabase. Vercel limits each upload request to 4.5 MB, which several phone photos exceed. Not needed on Railway or Render.
+- [x] Photos upload from the browser straight to Supabase (gets around Vercel's 4.5 MB request limit); the server checks each one.
 - [ ] **"Forgot password" flow** (needs the email service).
 - [ ] Email notifications: new message, listing about to expire, receipts for payments.
-- [ ] Shrink uploaded photos (phone photos are 3–8 MB each) so pages load fast on cell data.
+- [x] Large photos are shrunk in the browser before upload (max 2000px, JPEG).
 - [ ] Spam and abuse protection: limit login, sign-up and message attempts, plus a "Report listing" button.
 - [ ] Remove the demo users and demo listings; start with an empty database.
 - [ ] Merge the `towtruckmarket-app` branch into `main` on GitHub.

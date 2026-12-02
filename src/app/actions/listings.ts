@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser, isAdmin } from "@/lib/auth";
-import { savePhotos } from "@/lib/storage";
+import { savePhotos, verifyUploads } from "@/lib/storage";
 import { CATEGORIES, US_STATES } from "@/lib/catalog";
 import type { FormState } from "./auth";
 
@@ -54,7 +54,11 @@ export async function saveListing(_: FormState, fd: FormData): Promise<FormState
 
   let newPhotos: string[] = [];
   try {
-    newPhotos = await savePhotos(fd.getAll("photos").filter((f): f is File => f instanceof File));
+    // Live site: photos were uploaded straight to Supabase; check them. Local: files arrive here.
+    const uploaded = fd.getAll("uploadedPhotos").map(String).filter(Boolean);
+    newPhotos = uploaded.length
+      ? await verifyUploads(user.id, uploaded)
+      : await savePhotos(fd.getAll("photos").filter((f): f is File => f instanceof File));
   } catch (e) {
     return { error: (e as Error).message };
   }

@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import type { Listing } from "@prisma/client";
 import { saveListing } from "@/app/actions/listings";
 import { BODY_MAKES, CATEGORIES, TRUCK_MAKES, US_STATES } from "@/lib/catalog";
@@ -30,13 +30,72 @@ function S({ d, name, label, options, placeholder = "Select…" }: { d?: L; name
   );
 }
 
-export default function ListingForm({ listing }: { listing?: L }) {
+// Shrink big phone photos before upload: faster on cell data, smaller pages for buyers.
+const MAX_SIDE = 2000;
+async function shrink(file: File): Promise<File> {
+  try {
+    if (file.size < 1_500_000) return file;
+    const img = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return file; // the server still checks every photo
+  }
+}
+
+export default function ListingForm({ listing, directUpload = false }: { listing?: L; directUpload?: boolean }) {
   const [state, action, pending] = useActionState(saveListing, undefined);
   const [keep, setKeep] = useState<string[]>(listing?.photoList ?? []);
   const [previews, setPreviews] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setUploadError(null);
+    const fd = new FormData(e.currentTarget);
+    fd.delete("photos");
+    try {
+      if (files.length) {
+        setProgress("Preparing photos…");
+        const ready = await Promise.all(files.slice(0, 20).map(shrink));
+        if (directUpload) {
+          const res = await fetch("/api/uploads/sign", {
+            method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ types: ready.map((f) => f.type) }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Couldn't start the upload.");
+          let done = 0;
+          await Promise.all(ready.map(async (f, i) => {
+            const put = await fetch(data.uploads[i].uploadUrl, { method: "PUT", headers: { "content-type": f.type }, body: f });
+            if (!put.ok) throw new Error("A photo didn't upload. Check your connection and try again.");
+            setProgress(`Uploading photos ${++done} of ${ready.length}…`);
+          }));
+          data.uploads.forEach((u: { publicUrl: string }) => fd.append("uploadedPhotos", u.publicUrl));
+        } else {
+          ready.forEach((f) => fd.append("photos", f));
+        }
+      }
+      setProgress(null);
+      startTransition(() => action(fd));
+    } catch (err) {
+      setProgress(null);
+      setUploadError((err as Error).message);
+    }
+  }
+
+  const busy = pending || !!progress;
 
   return (
-    <form action={action} className="space-y-6">
+    <form action={action} onSubmit={submit} className="space-y-6">
       {listing?.id && <input type="hidden" name="id" value={listing.id} />}
 
       <section className="card space-y-4 p-5">
@@ -94,7 +153,7 @@ export default function ListingForm({ listing }: { listing?: L }) {
 
       <section className="card space-y-4 p-5">
         <h2 className="display text-2xl font-bold">5. Photos</h2>
-        <p className="-mt-2 text-sm text-black/55">Up to 20 photos, 8 MB each. The first photo is the cover. Include the bed, wheel-lift, controls and odometer.</p>
+        <p className="-mt-2 text-sm text-black/55">Up to 20 photos. Large photos are shrunk automatically. The first photo is the cover. Include the bed, wheel-lift, controls and odometer.</p>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {keep.map((p) => (
             <div key={p} className="relative aspect-square overflow-hidden rounded-md bg-black/5">
@@ -115,13 +174,18 @@ export default function ListingForm({ listing }: { listing?: L }) {
           <span className="font-semibold text-brand">{previews.length ? `${previews.length} photo${previews.length > 1 ? "s" : ""} selected. Tap to change.` : "Add photos"}</span>
           <span className="text-xs text-black/55">Take new ones or choose from your gallery</span>
           <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple className="sr-only"
-            onChange={(e) => setPreviews(Array.from(e.target.files ?? []).map((f) => URL.createObjectURL(f)))} />
+            onChange={(e) => {
+              const picked = Array.from(e.target.files ?? []);
+              setFiles(picked);
+              setPreviews(picked.map((f) => URL.createObjectURL(f)));
+            }} />
         </label>
       </section>
 
       {state?.error && <p className="rounded-lg bg-red-100 p-3 text-sm font-medium text-red-800">{state.error}</p>}
-      <button disabled={pending} className="btn-primary w-full py-3.5 text-base">
-        {pending ? "Saving…" : listing?.id ? "Save changes" : "Continue to publish"}
+      {uploadError && <p role="alert" className="rounded-lg bg-red-100 p-3 text-sm font-medium text-red-800">{uploadError}</p>}
+      <button disabled={busy} className="btn-primary w-full py-3.5 text-base">
+        {progress ?? (pending ? "Saving…" : listing?.id ? "Save changes" : "Continue to publish")}
       </button>
     </form>
   );

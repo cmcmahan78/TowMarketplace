@@ -12,9 +12,10 @@ export const SUPABASE_BUCKET = process.env.SUPABASE_BUCKET || "listing-photos";
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_PHOTOS = 20;
 
+// Names we use, with fallbacks to the names Supabase's Vercel integration sets.
 const supabase = () => {
-  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)?.replace(/\/$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   return url && key ? { url, key } : null;
 };
 export const usingSupabaseStorage = () => !!supabase();
@@ -65,4 +66,53 @@ export async function savePhotos(files: File[]): Promise<string[]> {
     urls.push(await put(`${day}/${crypto.randomUUID()}.${kind.ext}`, buf, kind.type));
   }
   return urls;
+}
+
+// ---- Direct browser uploads (used on the live site) ----------------------------------
+// Vercel limits a request to 4.5 MB, so the browser uploads photos straight to Supabase
+// using one-time signed URLs, into a folder named after the seller. The server then checks
+// each uploaded file really is an image before attaching it to a listing.
+
+const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const publicBase = (url: string) => `${url}/storage/v1/object/public/${SUPABASE_BUCKET}/`;
+
+export async function signUploads(userId: string, types: string[]): Promise<{ uploadUrl: string; publicUrl: string }[]> {
+  const sb = supabase();
+  if (!sb) throw new Error("Photo storage is not configured.");
+  const day = new Date().toISOString().slice(0, 10);
+  return Promise.all(types.slice(0, MAX_PHOTOS).map(async (type) => {
+    const ext = EXT[type];
+    if (!ext) throw new Error("Photos must be JPEG, PNG or WebP.");
+    const objectPath = `${userId}/${day}/${crypto.randomUUID()}.${ext}`;
+    const res = await fetch(`${sb.url}/storage/v1/object/upload/sign/${SUPABASE_BUCKET}/${objectPath}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${sb.key}`, apikey: sb.key, "content-type": "application/json" },
+      body: "{}",
+    });
+    if (!res.ok) throw new Error(`Could not prepare upload (${res.status})`);
+    const { url } = (await res.json()) as { url: string };
+    return { uploadUrl: `${sb.url}/storage/v1${url}`, publicUrl: publicBase(sb.url) + objectPath };
+  }));
+}
+
+/** Accept only photos this seller uploaded to our bucket that really are images. */
+export async function verifyUploads(userId: string, urls: string[]): Promise<string[]> {
+  const sb = supabase();
+  if (!sb || urls.length === 0) return [];
+  const mine = publicBase(sb.url) + `${userId}/`;
+  const ok: string[] = [];
+  for (const u of urls.slice(0, MAX_PHOTOS)) {
+    if (!u.startsWith(mine) || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(u.slice(mine.length)))
+      throw new Error("One of the photos didn't upload correctly. Please add it again.");
+    const head = await fetch(u, { headers: { range: "bytes=0-15" }, cache: "no-store" });
+    const buf = Buffer.from(await head.arrayBuffer());
+    if (!head.ok || !sniff(buf)) {
+      await fetch(`${sb.url}/storage/v1/object/${SUPABASE_BUCKET}/${u.slice(publicBase(sb.url).length)}`, {
+        method: "DELETE", headers: { authorization: `Bearer ${sb.key}`, apikey: sb.key },
+      }).catch(() => {});
+      throw new Error("One of the files isn't a JPEG, PNG or WebP photo.");
+    }
+    ok.push(u);
+  }
+  return ok;
 }
