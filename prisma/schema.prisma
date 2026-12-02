@@ -17,6 +17,7 @@ model User {
   email        String   @unique
   passwordHash String?           // null for accounts that only use Google sign-in
   googleId     String?  @unique  // Google account ID ("sub") when linked
+  emailNotifications Boolean @default(true) // saves, messages, expiring listings
   name         String
   phone        String?
   companyName  String?
@@ -38,6 +39,7 @@ model User {
   sellerThreads Thread[]   @relation("seller")
   messages      Message[]
   saved         SavedListing[]
+  notifications NotificationLog[]
 }
 
 model Listing {
@@ -148,4 +150,17 @@ model SavedListing {
   createdAt DateTime @default(now())
 
   @@id([userId, listingId])
+}
+
+// Record of notification emails, so the same event never emails someone twice
+// and chatty conversations are throttled.
+model NotificationLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String   // SAVED | MESSAGE | UNLOCK | PUBLISHED | EXPIRING
+  key       String   // what the email was about, e.g. "saved:<listing>:<saver>"
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
 }

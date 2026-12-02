@@ -20,7 +20,8 @@ What's left to take the site from "working on a test server" to "live at towtruc
 - [x] Photo storage on Supabase Storage (`npm run supabase:setup` creates the bucket once).
 - [x] Photos upload from the browser straight to Supabase (gets around Vercel's 4.5 MB request limit); the server checks each one.
 - [ ] **"Forgot password" flow** (needs the email service).
-- [ ] Email notifications: new message, listing about to expire, receipts for payments.
+- [x] Email notifications (built): listing saved, new message (max one per conversation every 15 min), buyer unlocked contact, listing is live (receipt), listing expires in 3 days (daily job). One-click unsubscribe and an on/off switch on the Account page.
+- [ ] **To switch emails on:** create a Resend account, verify the sending domain (towtruckmarket.com), then add `RESEND_API_KEY` and `EMAIL_FROM` in Vercel. Until then emails are skipped.
 - [x] Large photos are shrunk in the browser before upload (max 2000px, JPEG).
 - [ ] Spam and abuse protection: limit login, sign-up and message attempts, plus a "Report listing" button.
 - [ ] Remove the demo users and demo listings; start with an empty database.

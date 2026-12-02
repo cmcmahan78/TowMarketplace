@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { db } from "./db";
+import { later, notifyContactUnlocked, notifyListingPublished } from "./notify";
 import { BOOSTS, DEALER_PLAN, LISTING_PLANS, type BoostKind, type ListingPlanKey } from "./pricing";
 
 export const stripeEnabled = () => !!process.env.STRIPE_SECRET_KEY;
@@ -86,9 +87,11 @@ export function describe(kind: string, option: string | null, title?: string | n
 
 /** Idempotently apply what a paid purchase buys. Safe to call more than once. */
 export async function fulfillPurchase(purchaseId: string, extra?: { subscriptionId?: string; customerId?: string }) {
-  return db.$transaction(async (tx) => {
+  let fresh = false;
+  const result = await db.$transaction(async (tx) => {
     const p = await tx.purchase.findUnique({ where: { id: purchaseId }, include: { listing: true } });
     if (!p || p.status === "PAID") return p;
+    fresh = true;
     await tx.purchase.update({ where: { id: p.id }, data: { status: "PAID", paidAt: new Date() } });
     const l = p.listing;
 
@@ -139,6 +142,15 @@ export async function fulfillPurchase(purchaseId: string, extra?: { subscription
     }
     return p;
   });
+  // Emails go out after the payment is recorded, never inside the transaction.
+  if (fresh && result) {
+    if (result.kind === "LISTING") later(() => notifyListingPublished(result.id));
+    if (result.kind === "UNLOCK" && result.listingId) {
+      const t = await db.thread.findUnique({ where: { listingId_buyerId: { listingId: result.listingId, buyerId: result.userId } } });
+      if (t) later(() => notifyContactUnlocked(t.id));
+    }
+  }
+  return result;
 }
 
 /** Called on each monthly dealer renewal. */

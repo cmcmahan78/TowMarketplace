@@ -58,6 +58,7 @@ export async function updateProfile(_: FormState, fd: FormData): Promise<FormSta
   const parsed = ProfileSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { name, companyName, phone } = parsed.data;
-  await db.user.update({ where: { id: user.id }, data: { name, companyName: companyName || null, phone: phone || null } });
+  const emailNotifications = fd.get("emailNotifications") === "on";
+  await db.user.update({ where: { id: user.id }, data: { name, companyName: companyName || null, phone: phone || null, emailNotifications } });
   return { saved: true };
 }

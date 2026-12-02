@@ -38,7 +38,7 @@ export default async function Account() {
           </Link>
         ))}
       </nav>
-      <ProfileForm name={user.name} companyName={user.companyName} phone={user.phone} />
+      <ProfileForm name={user.name} companyName={user.companyName} phone={user.phone} emailNotifications={user.emailNotifications} />
       <form action={logout} className="mt-4">
         <button className="btn-ghost w-full"><LogOut className="h-4 w-4" aria-hidden />Log out</button>
       </form>
