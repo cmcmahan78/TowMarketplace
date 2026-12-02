@@ -23,7 +23,7 @@ export default function Pricing() {
       <h2 className="display mt-10 text-3xl font-bold">Get to the top</h2>
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         {(["FEATURED", "TOP"] as const).map((k) => (
-          <div key={k} className={`card p-6 ${k === "TOP" ? "ring-2 ring-amber-brand" : ""}`}>
+          <div key={k} className={`card p-6 ${k === "TOP" ? "ring-2 ring-brand" : ""}`}>
             <p className="font-semibold">{k === "TOP" ? "⬆" : "🔥"} {BOOSTS[k].label}</p>
             <p className="display text-5xl font-extrabold">{money(BOOSTS[k].cents)}<span className="text-lg font-semibold text-black/50"> / {BOOSTS[k].days} days</span></p>
             <p className="mt-2 text-sm text-black/60">{BOOSTS[k].blurb}</p>
@@ -33,11 +33,11 @@ export default function Pricing() {
       <p className="mt-3 text-sm text-black/60">How search ranks listings: <b>Top of Search</b> first, then <b>Hot Listings</b>, then everything else. The buyer&apos;s chosen sort (newest, price, miles) applies within each group.</p>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
-        <div className="card bg-ink p-6 text-white">
-          <p className="font-semibold text-amber-brand">Dealers & shops</p>
+        <div className="card border-0 bg-gradient-to-br from-navy to-brand-deep p-6 text-white">
+          <p className="font-semibold text-brand-sky">Dealers & shops</p>
           <p className="display text-5xl font-extrabold">{money(DEALER_PLAN.cents)}<span className="text-lg text-white/60"> / month</span></p>
           <p className="mt-2 text-sm text-white/70">{DEALER_PLAN.listingsPerMonth} listings a month, {DEALER_PLAN.listingDays}-day runs, a Dealer badge and {DEALER_PLAN.freeBoostsPerMonth} free Hot Listing boosts.</p>
-          <Link href="/dealers" className="btn-primary mt-4">See dealer plan</Link>
+          <Link href="/dealers" className="btn-white mt-4">See dealer plan</Link>
         </div>
         <div className="card p-6">
           <p className="font-semibold">Buyers</p>

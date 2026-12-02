@@ -3,10 +3,10 @@ import { useState } from "react";
 
 export default function Gallery({ photos, title }: { photos: string[]; title: string }) {
   const [i, setI] = useState(0);
-  if (!photos.length) return <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-steel text-white/40">No photos</div>;
+  if (!photos.length) return <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-navy-soft text-white/40">No photos</div>;
   return (
     <div>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-ink">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-navy">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photos[i]} alt={`${title}, photo ${i + 1}`} className="h-full w-full object-contain" />
         {photos.length > 1 && (
@@ -22,7 +22,7 @@ export default function Gallery({ photos, title }: { photos: string[]; title: st
       {photos.length > 1 && (
         <div className="mt-2 flex gap-2 overflow-x-auto">
           {photos.map((p, n) => (
-            <button key={p} onClick={() => setI(n)} className={`h-16 w-20 flex-none overflow-hidden rounded-md border-2 ${n === i ? "border-amber-brand" : "border-transparent"}`}>
+            <button key={p} onClick={() => setI(n)} className={`h-16 w-20 flex-none overflow-hidden rounded-md border-2 ${n === i ? "border-brand" : "border-transparent"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p} alt="" className="h-full w-full object-cover" />
             </button>

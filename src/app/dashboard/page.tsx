@@ -37,7 +37,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <div className="card mt-4 flex flex-wrap items-center gap-3 p-4 text-sm">
         {dealer.active ? (
           <>
-            <span className="rounded bg-ink px-2 py-0.5 text-xs font-bold text-white">✓ DEALER</span>
+            <span className="rounded bg-navy px-2 py-0.5 text-xs font-bold text-white">✓ DEALER</span>
             <span>{dealer.listingsLeft}/{DEALER_PLAN.listingsPerMonth} listings and {dealer.boostsLeft}/{DEALER_PLAN.freeBoostsPerMonth} free boosts left · renews {dealer.until?.toLocaleDateString()}</span>
             {stripeEnabled() && user.stripeCustomerId && (
               <form action={manageBilling} className="ml-auto"><button className="btn-ghost">Manage billing</button></form>
@@ -46,7 +46,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         ) : (
           <>
             <span>Selling more than a few trucks? The dealer plan includes {DEALER_PLAN.listingsPerMonth} listings a month for {money(DEALER_PLAN.cents)}.</span>
-            <Link href="/dealers" className="ml-auto font-semibold text-amber-deep underline">Learn more</Link>
+            <Link href="/dealers" className="ml-auto font-semibold text-brand-deep underline">Learn more</Link>
           </>
         )}
       </div>
@@ -63,7 +63,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded px-2 py-0.5 text-xs font-bold ${badge[st]}`}>{st}</span>
-                  {t === 2 && <span className="rounded bg-amber-brand px-2 py-0.5 text-xs font-bold">TOP until {l.topUntil?.toLocaleDateString()}</span>}
+                  {t === 2 && <span className="rounded bg-brand px-2 py-0.5 text-xs font-bold text-white">TOP until {l.topUntil?.toLocaleDateString()}</span>}
                   {t === 1 && <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white">HOT until {l.featuredUntil?.toLocaleDateString()}</span>}
                 </div>
                 <Link href={`/listing/${l.id}`} className="mt-1 block truncate font-semibold hover:underline">{l.title}</Link>

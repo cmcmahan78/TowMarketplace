@@ -60,7 +60,7 @@ export default async function Browse({ searchParams }: { searchParams: SP }) {
             <span className="text-black/60">Sort:</span>
             {([["best", "Best match"], ["newest", "Newest"], ["price_asc", "Price ↑"], ["price_desc", "Price ↓"], ["year_desc", "Year (newest)"], ["miles_asc", "Lowest miles"]] as const).map(([v, l]) => (
               <Link key={v} href={qs({ sort: v, page: undefined })}
-                className={`rounded-full border px-3 py-1 ${f.sort === v ? "border-ink bg-ink text-white" : "border-black/15 bg-white hover:bg-black/5"}`}>{l}</Link>
+                className={`rounded-full border px-3 py-1 ${f.sort === v ? "border-navy bg-navy text-white" : "border-black/15 bg-white hover:bg-black/5"}`}>{l}</Link>
             ))}
           </div>
           {res.items.length ? (

@@ -29,18 +29,18 @@ export default async function Publish({ params, searchParams }: { params: Promis
           <h2 className="display text-2xl font-bold">How long should it run?</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {dealer.active && dealer.listingsLeft > 0 && (
-              <label className="flex cursor-pointer flex-col rounded-xl border-2 border-black/10 p-4 has-[:checked]:border-amber-brand has-[:checked]:bg-amber-50 sm:col-span-3">
+              <label className="flex cursor-pointer flex-col rounded-xl border-2 border-black/10 p-4 has-[:checked]:border-brand has-[:checked]:bg-blue-50 sm:col-span-3">
                 <span className="flex items-center gap-2 font-semibold"><input type="radio" name="plan" value="dealer" defaultChecked /> Dealer listing · {DEALER_PLAN.listingDays} days · included</span>
                 <span className="text-sm text-black/60">{dealer.listingsLeft} of {DEALER_PLAN.listingsPerMonth} dealer listings left this month.</span>
               </label>
             )}
             {Object.entries(LISTING_PLANS).map(([k, p], n) => (
-              <label key={k} className="flex cursor-pointer flex-col rounded-xl border-2 border-black/10 p-4 has-[:checked]:border-amber-brand has-[:checked]:bg-amber-50">
+              <label key={k} className="flex cursor-pointer flex-col rounded-xl border-2 border-black/10 p-4 has-[:checked]:border-brand has-[:checked]:bg-blue-50">
                 <span className="flex items-center gap-2 font-semibold">
                   <input type="radio" name="plan" value={k} defaultChecked={!(dealer.active && dealer.listingsLeft > 0) && n === 0} /> {p.label}
                 </span>
                 <span className="display mt-1 text-3xl font-extrabold">{money(p.cents)}</span>
-                {n === 2 && <span className="text-xs font-semibold text-amber-deep">Best value</span>}
+                {n === 2 && <span className="text-xs font-semibold text-brand-deep">Best value</span>}
               </label>
             ))}
           </div>
@@ -49,12 +49,12 @@ export default async function Publish({ params, searchParams }: { params: Promis
         <section className="card p-5">
           <h2 className="display text-2xl font-bold">Want it seen first? <span className="text-base font-normal text-black/50">(optional)</span></h2>
           <div className="mt-3 grid gap-3">
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-black/10 p-4 has-[:checked]:border-amber-brand">
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-black/10 p-4 has-[:checked]:border-brand">
               <input type="radio" name="boost" value="" defaultChecked className="mt-1" />
               <span><b>No boost</b><br /><span className="text-sm text-black/60">Standard placement, sorted by newest.</span></span>
             </label>
             {(["FEATURED", "TOP"] as const).map((k) => (
-              <label key={k} className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-black/10 p-4 has-[:checked]:border-amber-brand has-[:checked]:bg-amber-50">
+              <label key={k} className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-black/10 p-4 has-[:checked]:border-brand has-[:checked]:bg-blue-50">
                 <input type="radio" name="boost" value={k} className="mt-1" />
                 <span>
                   <b>{k === "TOP" ? "⬆" : "🔥"} {BOOSTS[k].label} · +{money(BOOSTS[k].cents)}</b>

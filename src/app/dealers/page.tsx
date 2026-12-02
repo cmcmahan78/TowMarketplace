@@ -17,14 +17,14 @@ export default async function Dealers() {
   ];
   return (
     <div>
-      <section className="bg-ink text-white">
+      <section className="bg-gradient-to-br from-navy to-brand-deep text-white">
         <div className="mx-auto max-w-4xl px-4 py-14">
-          <p className="text-sm font-semibold uppercase tracking-widest text-amber-brand">For dealers, upfitters & fleets</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-brand-sky">For dealers, upfitters & fleets</p>
           <h1 className="display mt-2 text-6xl font-extrabold">Move more iron.</h1>
           <p className="mt-3 max-w-xl text-white/70">Get your whole inventory of rollbacks, wreckers and rotators in front of tow operators who are ready to buy.</p>
-          <p className="display mt-6 text-6xl font-extrabold text-amber-brand">{money(DEALER_PLAN.cents)}<span className="text-2xl text-white/60"> / month</span></p>
+          <p className="display mt-6 text-6xl font-extrabold text-brand-sky">{money(DEALER_PLAN.cents)}<span className="text-2xl text-white/60"> / month</span></p>
         </div>
-        <div className="hazard h-2" />
+        <div className="accent-bar h-2" />
       </section>
       <div className="mx-auto max-w-4xl px-4 py-10">
         <ul className="grid gap-3 sm:grid-cols-2">

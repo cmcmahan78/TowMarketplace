@@ -22,11 +22,11 @@ export default async function Inbox() {
           const last = t.messages[0];
           const unread = last && last.senderId !== user.id && !last.readAt;
           return (
-            <Link key={t.id} href={`/messages/${t.id}`} className="card block p-4 hover:border-amber-brand">
+            <Link key={t.id} href={`/messages/${t.id}`} className="card block p-4 hover:border-brand">
               <div className="flex items-center gap-2">
                 <p className="font-semibold">{other.companyName || other.name}</p>
                 <span className="text-xs text-black/50">{t.buyerId === user.id ? "Seller" : "Buyer"}</span>
-                {unread && <span className="ml-auto h-2.5 w-2.5 rounded-full bg-amber-brand" />}
+                {unread && <span className="ml-auto h-2.5 w-2.5 rounded-full bg-brand" />}
               </div>
               <p className="text-sm text-black/60">{t.listing.title}</p>
               <p className="mt-1 truncate text-sm">{last ? last.body : <i className="text-black/40">No messages yet</i>}</p>

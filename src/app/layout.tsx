@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "TowTruckMarket", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#16181d", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#1d5bd8", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

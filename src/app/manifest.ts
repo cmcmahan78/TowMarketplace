@@ -6,8 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Buy and sell tow trucks and towing equipment.",
     start_url: "/",
     display: "standalone",
-    background_color: "#16181d",
-    theme_color: "#16181d",
+    background_color: "#ffffff",
+    theme_color: "#1d5bd8",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

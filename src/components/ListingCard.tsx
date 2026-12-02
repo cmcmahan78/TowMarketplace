@@ -19,27 +19,27 @@ export default function ListingCard({ l }: { l: Listing }) {
     <Link
       href={`/listing/${l.id}`}
       className={`card group block overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg ${
-        t === 2 ? "ring-2 ring-amber-brand" : ""
+        t === 2 ? "ring-2 ring-brand" : ""
       }`}
     >
-      <div className="relative aspect-[4/3] bg-steel">
+      <div className="relative aspect-[4/3] bg-navy-soft">
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photo} alt={l.title} className="h-full w-full object-cover" loading="lazy" />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-white/40">No photo</div>
         )}
-        <span className="absolute left-2 top-2 rounded bg-ink/85 px-2 py-1 text-sm font-bold text-white">
+        <span className="absolute left-2 top-2 rounded bg-navy/85 px-2 py-1 text-sm font-bold text-white">
           {money(l.priceCents)}
         </span>
         <div className="absolute right-2 top-2 flex flex-col items-end gap-1">
-          {t === 2 && <span className="rounded bg-amber-brand px-2 py-0.5 text-xs font-bold text-ink">⬆ TOP PICK</span>}
+          {t === 2 && <span className="rounded bg-brand px-2 py-0.5 text-xs font-bold text-white">⬆ TOP PICK</span>}
           {t >= 1 && <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white">🔥 Hot</span>}
-          {l.isDealer && <span className="rounded bg-white px-2 py-0.5 text-xs font-bold text-ink">✓ Dealer</span>}
+          {l.isDealer && <span className="rounded bg-white px-2 py-0.5 text-xs font-bold text-navy">✓ Dealer</span>}
         </div>
       </div>
       <div className="p-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-amber-deep">{categoryName(l.category)}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-brand-deep">{categoryName(l.category)}</p>
         <h3 className="mt-0.5 line-clamp-1 font-semibold group-hover:underline">{l.title}</h3>
         <p className="mt-0.5 text-sm text-black/60">
           {l.city}, {l.state}

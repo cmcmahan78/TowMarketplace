@@ -14,7 +14,7 @@ export default async function DemoCheckout({ searchParams }: { searchParams: Pro
   return (
     <div className="mx-auto max-w-md px-4 py-12">
       <div className="card p-6">
-        <p className="rounded bg-amber-100 p-2 text-xs font-semibold text-amber-900">DEMO PAYMENT MODE: add STRIPE_SECRET_KEY to .env to take real payments.</p>
+        <p className="rounded bg-blue-100 p-2 text-xs font-semibold text-blue-900">DEMO PAYMENT MODE: add STRIPE_SECRET_KEY to .env to take real payments.</p>
         <h1 className="display mt-4 text-3xl font-bold">Checkout</h1>
         <p className="mt-2 text-sm">{describe(p.kind, p.option, p.listing?.title)}</p>
         <p className="display mt-2 text-5xl font-extrabold">{money(p.amountCents)}{p.kind === "DEALER" && <span className="text-xl"> / mo</span>}</p>

@@ -64,7 +64,7 @@ export default async function ListingPage({ params, searchParams }: P) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       {sp.published && <p className="mb-4 rounded-lg bg-green-100 p-3 text-sm font-medium text-green-900">✅ Your listing is live!</p>}
-      {sp.boosted && <p className="mb-4 rounded-lg bg-amber-100 p-3 text-sm font-medium text-amber-900">🔥 Boost applied. Your listing now ranks higher.</p>}
+      {sp.boosted && <p className="mb-4 rounded-lg bg-blue-100 p-3 text-sm font-medium text-blue-900">🔥 Boost applied. Your listing now ranks higher.</p>}
       {!live && (
         <p className="mb-4 rounded-lg bg-black/5 p-3 text-sm">
           This listing is <b>{l.status === "ACTIVE" ? "EXPIRED" : l.status}</b> and not visible to buyers.
@@ -94,9 +94,9 @@ export default async function ListingPage({ params, searchParams }: P) {
         <aside className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
           <div className="card p-5">
             <div className="flex flex-wrap gap-1.5">
-              {t === 2 && <span className="rounded bg-amber-brand px-2 py-0.5 text-xs font-bold">⬆ TOP PICK</span>}
+              {t === 2 && <span className="rounded bg-brand px-2 py-0.5 text-xs font-bold text-white">⬆ TOP PICK</span>}
               {t >= 1 && <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white">🔥 Hot listing</span>}
-              {l.isDealer && <span className="rounded bg-ink px-2 py-0.5 text-xs font-bold text-white">✓ Dealer</span>}
+              {l.isDealer && <span className="rounded bg-navy px-2 py-0.5 text-xs font-bold text-white">✓ Dealer</span>}
             </div>
             <h1 className="mt-2 text-2xl font-bold leading-tight">{l.title}</h1>
             <p className="display mt-1 text-4xl font-extrabold">{money(l.priceCents)}</p>

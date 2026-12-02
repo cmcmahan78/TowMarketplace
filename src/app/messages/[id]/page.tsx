@@ -36,7 +36,7 @@ export default async function ThreadPage({ params, searchParams }: { params: Pro
       <div className="mt-4 space-y-2">
         {t.messages.map((m) => (
           <div key={m.id} className={`flex ${m.senderId === user.id ? "justify-end" : ""}`}>
-            <div className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${m.senderId === user.id ? "bg-ink text-white" : "bg-white border border-black/10"}`}>
+            <div className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${m.senderId === user.id ? "bg-navy text-white" : "bg-white border border-black/10"}`}>
               <p className="whitespace-pre-line">{m.body}</p>
               <p className="mt-1 text-[10px] opacity-60">{m.createdAt.toLocaleString()}</p>
             </div>
