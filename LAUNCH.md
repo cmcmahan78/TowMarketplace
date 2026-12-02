@@ -10,7 +10,7 @@ What's left to take the site from "working on a test server" to "live at towtruc
 - [ ] **Stripe**: create an account, finish identity and bank verification, and turn on the Customer Portal (for dealer billing).
 - [ ] **Google Cloud**: create a project, set up the OAuth consent screen (app name, logo, support email, privacy and terms links), then create an OAuth client ID of type "Web application" with redirect URI `https://towtruckmarket.com/api/auth/google/callback`.
 - [x] **Database and photo storage**: Supabase project **TowMarketplace** (US East). Tables created, every table locked against Supabase's public data API (tested), and the public `listing-photos` bucket created.
-- [ ] **App hosting**: Supabase doesn't run the website itself. Use wherever your other projects run (Vercel is the usual partner for Supabase; Railway or Render also work).
+- [x] **App hosting**: Vercel project **towmarketplace**, live at https://towmarketplace.vercel.app (behind Vercel's login protection until launch). Database, photo storage and login settings are saved in Vercel.
 - [ ] **Email sending** (Resend or Postmark, free tier to start), for password resets and notifications. Supabase only sends its own sign-in emails, so a separate service is still needed.
 - [ ] **Support email address**, e.g. support@towtruckmarket.com.
 
@@ -29,6 +29,11 @@ What's left to take the site from "working on a test server" to "live at towtruc
 Already done: listings, search and filters, Hot Listings boost, dealer plan, $1 contact unlock, messaging, saved listings, Google and email sign-in, admin page, phone layout, and safety guards (demo payments and the placeholder secret key are both blocked on the live site).
 
 ## 3. Settings on the hosting service
+
+Already saved in Vercel: `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (a site-only key named `vercel_site`), `SUPABASE_BUCKET`, `AUTH_SECRET`, `APP_URL`, and **temporarily** `ALLOW_DEMO_PAYMENTS=1`.
+
+- [ ] **Before launch: delete `ALLOW_DEMO_PAYMENTS`** in Vercel once the Stripe keys are in (otherwise anyone could publish for free).
+- [ ] When the custom domain is added, change `APP_URL` to `https://towtruckmarket.com`.
 
 | Setting | Value |
 |---|---|
