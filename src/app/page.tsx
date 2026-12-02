@@ -5,6 +5,7 @@ import { CATEGORIES } from "@/lib/catalog";
 import ListingCard from "@/components/ListingCard";
 import Grid from "@/components/Grid";
 import HeroCarousel from "@/components/HeroCarousel";
+import { LISTING_PLANS, money } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export default async function Home() {
             </form>
             <div className="mt-4 flex gap-3">
               <Link href="/browse" className="btn border border-white/40 bg-black/30 text-white backdrop-blur hover:bg-white/10">Browse all</Link>
-              <Link href="/sell" className="btn-primary">Sell a truck — from $19</Link>
+              <Link href="/sell" className="btn-primary">Sell a truck — from {money(LISTING_PLANS["30d"].cents)}</Link>
             </div>
           </div>
         </div>
@@ -93,7 +94,7 @@ export default async function Home() {
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {[
             ["01", "List your truck", "Upload photos and fill in the spec sheet: chassis, body, bed, capacity, wheel-lift and CDL. Buyers see exactly what they're getting."],
-            ["02", "Pay a small fee to go live", "Listings start at $19 for 30 days. Want more eyes? Add a Hot Listing or Top of Search boost to jump ahead of the pack."],
+            ["02", "Pay a small fee to go live", `Listings start at ${money(LISTING_PLANS["30d"].cents)} for 30 days. Want more eyes? Add a Hot Listing or Top of Search boost to jump ahead of the pack.`],
             ["03", "Talk to serious buyers", "Buyers pay a small fee to contact you, so you hear from people who mean it. Message or call, then close the deal your way."],
           ].map(([n, t, d]) => (
             <div key={n} className="card p-6">

@@ -10,9 +10,9 @@ All prices are in `src/lib/pricing.ts`. Change them there.
 
 | What | Who pays | Price | What it does |
 |---|---|---|---|
-| Listing, 30 / 45 / 60 days | Seller | $19 / $29 / $39 | Publishes the listing for that long |
-| 🔥 Hot Listing | Seller | $15 for 14 days | Badge, shown on the home page, ranks above regular listings |
-| ⬆ Top of Search | Seller | $35 for 7 days | Pinned above everything in search and its category, plus the Hot badge |
+| Listing, 30 / 45 / 60 days | Seller | $4.99 / $7.99 / $12.99 | Publishes the listing for that long |
+| 🔥 Hot Listing | Seller | $5 for 7 days | Badge, shown on the home page, ranks above regular listings |
+| ⬆ Top of Search | Seller | $9.99 for 7 days | Pinned above everything in search and its category, plus the Hot badge |
 | Dealer plan | Dealer | $199/month | 20 listings a month, 60-day runs, Dealer badge, 2 free Hot boosts a month |
 | Contact unlock | Buyer | $4.99 per listing | Unlocks messaging and the seller's phone number |
 
