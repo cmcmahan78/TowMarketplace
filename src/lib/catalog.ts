@@ -1,14 +1,17 @@
+// icon + color are used by the category cards (src/components/CategoryCard.tsx).
 export const CATEGORIES = [
-  { slug: "rollback", name: "Rollbacks & Flatbeds", hint: "Car carriers · Tilt beds · LCG" },
-  { slug: "wrecker-light", name: "Light-Duty Wreckers", hint: "Wheel-lift · Boom · Self-loaders" },
-  { slug: "wrecker-medium", name: "Medium-Duty Wreckers", hint: "16–25 ton · Integrated" },
-  { slug: "wrecker-heavy", name: "Heavy-Duty Wreckers", hint: "Integrated · 35+ ton" },
-  { slug: "rotator", name: "Rotators", hint: "Heavy recovery · 50–75 ton" },
-  { slug: "repo", name: "Repo Trucks", hint: "Self-loaders · Hidden lifts" },
-  { slug: "carrier", name: "Multi-Car Carriers", hint: "Hydraulic · Wedge · Stingers" },
-  { slug: "bodies", name: "Bodies & Beds", hint: "Off-truck units · Wheel lifts" },
-  { slug: "equipment", name: "Equipment & Gear", hint: "Dollies · Skates · Lights · Winches" },
-  { slug: "business", name: "Towing Businesses", hint: "Routes · Contracts · Yards" },
+  { slug: "rollback", name: "Rollbacks & Flatbeds", hint: "Car carriers · Tilt beds · LCG", icon: "rollback", color: "blue" },
+  { slug: "wrecker-light", name: "Light-Duty Wreckers", hint: "Wheel-lift · Boom · Self-loaders", icon: "wreckerLight", color: "sky" },
+  { slug: "wrecker-medium", name: "Medium-Duty Wreckers", hint: "16–25 ton · Integrated · Underlift", icon: "wreckerMedium", color: "indigo" },
+  { slug: "wrecker-heavy", name: "Heavy-Duty Wreckers", hint: "Integrated · 35–75 ton · Tandem", icon: "wreckerHeavy", color: "violet" },
+  { slug: "rotator", name: "Rotators", hint: "Heavy recovery · 50–75 ton · 360°", icon: "rotator", color: "red" },
+  { slug: "repo", name: "Repo Trucks", hint: "Self-loaders · Hidden lifts · Quick pick", icon: "repo", color: "slate" },
+  { slug: "carrier", name: "Multi-Car Carriers", hint: "Wedge · Stingers · Hydraulic decks", icon: "carrier", color: "teal" },
+  { slug: "bodies", name: "Bodies & Beds", hint: "Off-truck beds · Wrecker units · Wheel-lifts", icon: "bodies", color: "cyan" },
+  { slug: "equipment", name: "Recovery Gear", hint: "Dollies · Skates · Chains · Snatch blocks", icon: "gear", color: "amber" },
+  { slug: "accessories", name: "Lights & Accessories", hint: "Light bars · Toolboxes · Winches · Cameras", icon: "lights", color: "orange" },
+  { slug: "parts", name: "Parts & Hydraulics", hint: "Cylinders · PTOs · Controls · Cables", icon: "parts", color: "emerald" },
+  { slug: "business", name: "Towing Businesses", hint: "Routes · Contracts · Yards · Fleets", icon: "business", color: "rose" },
 ] as const;
 
 export function categoryName(slug: string) {

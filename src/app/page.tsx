@@ -5,6 +5,7 @@ import { CATEGORIES } from "@/lib/catalog";
 import ListingCard from "@/components/ListingCard";
 import Grid from "@/components/Grid";
 import HeroCarousel from "@/components/HeroCarousel";
+import CategoryCard from "@/components/CategoryCard";
 import { LISTING_PLANS, money } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
@@ -51,14 +52,8 @@ export default async function Home() {
 
       <section className="mx-auto max-w-7xl px-4 pt-10">
         <h2 className="display text-3xl font-bold">Shop by category</h2>
-        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-5">
-          {CATEGORIES.map((c) => (
-            <Link key={c.slug} href={`/browse?category=${c.slug}`} className="card p-4 transition hover:border-brand hover:shadow">
-              <p className="font-semibold">{c.name}</p>
-              <p className="mt-0.5 text-xs text-black/55">{c.hint}</p>
-              <p className="mt-2 text-xs font-semibold text-brand-deep">{count(c.slug)} listed</p>
-            </Link>
-          ))}
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {CATEGORIES.map((c) => <CategoryCard key={c.slug} c={c} count={count(c.slug)} />)}
         </div>
       </section>
 
