@@ -47,7 +47,7 @@ model Listing {
   sellerId    String
   seller      User    @relation(fields: [sellerId], references: [id], onDelete: Cascade)
 
-  // DRAFT -> ACTIVE (after payment) -> EXPIRED / SOLD / REMOVED
+  // DRAFT -> ACTIVE (after payment) -> EXPIRED / SOLD; DELETED (by seller) and REMOVED (by admin) are hidden
   status      String  @default("DRAFT")
   category    String
   title       String
@@ -93,6 +93,7 @@ model Listing {
   purchases Purchase[]
   threads   Thread[]
   savedBy   SavedListing[]
+  dailyStats ListingDailyStat[]
 
   @@index([status, category])
   @@index([status, expiresAt])
@@ -163,4 +164,14 @@ model NotificationLog {
   createdAt DateTime @default(now())
 
   @@index([key, createdAt])
+}
+
+// Views per listing per day, for the seller dashboard's trend line.
+model ListingDailyStat {
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  day       DateTime @db.Date
+  views     Int      @default(0)
+
+  @@id([listingId, day])
 }

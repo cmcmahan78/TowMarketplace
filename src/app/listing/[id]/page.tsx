@@ -10,6 +10,7 @@ import { buyBoost, unlockContact } from "@/app/actions/checkout";
 import { setListingStatus } from "@/app/actions/listings";
 import Gallery from "@/components/Gallery";
 import SaveButton from "@/components/SaveButton";
+import ViewBeacon from "@/components/ViewBeacon";
 import { CheckCircle2, Flame, MapPin, MessageSquare, Phone } from "lucide-react";
 import { DealerBadge, HotBadge } from "@/components/Badges";
 
@@ -38,7 +39,7 @@ export default async function ListingPage({ params, searchParams }: P) {
   const admin = isAdmin(user?.email);
   const live = l.status === "ACTIVE" && !!l.expiresAt && l.expiresAt > new Date();
   if (!live && !owner && !admin) notFound();
-  if (!owner && live) await db.listing.update({ where: { id }, data: { views: { increment: 1 } } });
+  if (l.status === "DELETED" && !admin) notFound();
 
   const thread = user && !owner
     ? await db.thread.findUnique({ where: { listingId_buyerId: { listingId: id, buyerId: user.id } } })
@@ -81,6 +82,7 @@ export default async function ListingPage({ params, searchParams }: P) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-8 pt-0 sm:pt-8">
+      {live && !owner && <ViewBeacon listingId={l.id} />}
       {sp.published && <p className="mb-4 flex items-center gap-2 rounded-lg bg-green-100 p-3 text-sm font-medium text-green-900"><CheckCircle2 className="h-5 w-5" aria-hidden />Your listing is live!</p>}
       {sp.boosted && <p className="mb-4 flex items-center gap-2 rounded-lg bg-blue-100 p-3 text-sm font-medium text-blue-900"><Flame className="h-5 w-5" aria-hidden />Featured in Hot Listings. Your listing is now on the home page and the first page of search.</p>}
       {!live && (

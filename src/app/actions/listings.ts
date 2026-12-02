@@ -78,6 +78,7 @@ export async function saveListing(_: FormState, fd: FormData): Promise<FormState
   redirect(`/sell/${created.id}/publish`);
 }
 
+/** Seller: mark sold / available again. Admin: remove / restore. */
 export async function setListingStatus(fd: FormData) {
   const user = await requireUser();
   const id = String(fd.get("id"));
@@ -85,18 +86,28 @@ export async function setListingStatus(fd: FormData) {
   const l = await db.listing.findUnique({ where: { id } });
   if (!l) return;
   const admin = isAdmin(user.email);
-  if (l.sellerId !== user.id && !admin) return;
-  const allowed = admin ? ["SOLD", "REMOVED", "ACTIVE"] : ["SOLD"];
-  if (!allowed.includes(status)) return;
+  const owner = l.sellerId === user.id;
+  const ok =
+    (admin && ["SOLD", "REMOVED", "ACTIVE"].includes(status)) ||
+    (owner && status === "SOLD" && l.status === "ACTIVE") ||
+    (owner && status === "ACTIVE" && l.status === "SOLD"); // undo "sold"
+  if (!ok) return;
   await db.listing.update({ where: { id }, data: { status } });
   revalidatePath("/dashboard");
   revalidatePath("/admin");
   revalidatePath(`/listing/${id}`);
 }
 
-export async function deleteDraft(fd: FormData) {
+/** Seller deletes a listing. Drafts are removed completely; published listings are hidden
+ *  everywhere but kept so buyers' existing conversations and payment records still make sense. */
+export async function deleteListing(fd: FormData) {
   const user = await requireUser();
   const id = String(fd.get("id"));
-  await db.listing.deleteMany({ where: { id, sellerId: user.id, status: "DRAFT" } });
+  const l = await db.listing.findUnique({ where: { id } });
+  if (!l || l.sellerId !== user.id) return;
+  if (l.status === "DRAFT") await db.listing.delete({ where: { id } });
+  else await db.listing.update({ where: { id }, data: { status: "DELETED", featuredUntil: null } });
   revalidatePath("/dashboard");
+  revalidatePath("/");
+  revalidatePath("/browse");
 }
