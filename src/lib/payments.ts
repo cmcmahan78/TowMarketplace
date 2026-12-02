@@ -73,7 +73,6 @@ export function describe(kind: string, option: string | null, title?: string | n
       return `Listing, ${LISTING_PLANS[plan]?.label ?? plan}${extra}${t}`;
     }
     case "FEATURED": return `${BOOSTS.FEATURED.label} boost${t}`;
-    case "TOP": return `${BOOSTS.TOP.label} boost${t}`;
     case "UNLOCK": return `Contact seller${t}`;
     case "DEALER": return "TowTruckMarket Dealer Membership";
     default: return kind;
@@ -102,7 +101,6 @@ export async function fulfillPurchase(purchaseId: string, extra?: { subscription
             durationDays: days,
             publishedAt: active ? l.publishedAt : new Date(),
             expiresAt: extend(active ? l.expiresAt : null, days),
-            ...(boost === "TOP" ? { topUntil: boostUntil, featuredUntil: boostUntil } : {}),
             ...(boost === "FEATURED" ? { featuredUntil: boostUntil } : {}),
           },
         });
@@ -110,15 +108,6 @@ export async function fulfillPurchase(purchaseId: string, extra?: { subscription
       }
       case "FEATURED":
         if (l) await tx.listing.update({ where: { id: l.id }, data: { featuredUntil: extend(l.featuredUntil, BOOSTS.FEATURED.days) } });
-        break;
-      case "TOP":
-        if (l) {
-          const topUntil = extend(l.topUntil, BOOSTS.TOP.days);
-          await tx.listing.update({
-            where: { id: l.id },
-            data: { topUntil, featuredUntil: l.featuredUntil && l.featuredUntil > topUntil ? l.featuredUntil : topUntil },
-          });
-        }
         break;
       case "UNLOCK":
         if (l) {

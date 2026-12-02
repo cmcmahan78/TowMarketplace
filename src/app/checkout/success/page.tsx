@@ -30,7 +30,7 @@ export default async function Success({ searchParams }: { searchParams: Promise<
       if (t) redirect(`/messages/${t.id}?new=1`);
     }
     if (p.kind === "LISTING" && p.listingId) redirect(`/listing/${p.listingId}?published=1`);
-    if ((p.kind === "FEATURED" || p.kind === "TOP") && p.listingId) redirect(`/listing/${p.listingId}?boosted=1`);
+    if (p.kind === "FEATURED" && p.listingId) redirect(`/listing/${p.listingId}?boosted=1`);
     if (p.kind === "DEALER") redirect("/dashboard");
   }
 

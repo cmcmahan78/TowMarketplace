@@ -12,7 +12,7 @@ export default function Terms() {
       <h2>3. Listings</h2>
       <p>Listings must be accurate, for items you have the right to sell, and include real photos. Stolen vehicles, salvage-title vehicles described as clean, misleading prices, duplicate listings and off-topic items are not allowed. We may edit, hide or remove listings that break these rules without a refund.</p>
       <h2>4. Fees</h2>
-      <p>Sellers pay a fee to publish a listing for a set period, and may pay for optional placement upgrades (Hot Listing and Top of Search). Dealers may subscribe monthly. Buyers pay a fee to unlock contact with a seller. All fees are shown before purchase and processed by Stripe. See our Refund Policy.</p>
+      <p>Sellers pay a fee to publish a listing for a set period, and may pay for an optional placement upgrade (Feature in Hot Listings). Dealers may subscribe monthly. Buyers pay a fee to unlock contact with a seller. All fees are shown before purchase and processed by Stripe. See our Refund Policy.</p>
       <h2>5. Placement</h2>
       <p>Paid upgrades change where a listing appears in search for the period bought. They don&apos;t guarantee views, inquiries or a sale.</p>
       <h2>6. Conduct</h2>

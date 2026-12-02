@@ -11,20 +11,14 @@ export const BOOSTS = {
   FEATURED: {
     days: 7,
     cents: 500,
-    label: "Hot Listing",
-    blurb: "🔥 badge, pinned to the Hot Listings row on the home page, and ranked above regular listings for 7 days.",
-  },
-  TOP: {
-    days: 7,
-    cents: 999,
-    label: "Top of Search",
-    blurb: "Pinned above everything else in search results and its category for 7 days, plus the 🔥 badge.",
+    label: "Feature in Hot Listings",
+    blurb: "Pin your listing to the Hot Listings row on the home page and onto the first page of search for 7 days. More eyes, faster sale.",
   },
 } as const;
 export type BoostKind = keyof typeof BOOSTS;
 
 // What a buyer pays to unlock messaging + phone number for one listing.
-export const UNLOCK_CENTS = 499;
+export const UNLOCK_CENTS = 100;
 
 export const DEALER_PLAN = {
   cents: 19900,
@@ -33,10 +27,10 @@ export const DEALER_PLAN = {
   freeBoostsPerMonth: 2,
 };
 
-export function money(cents: number) {
+export function money(cents: number, showCents = false) {
   return (cents / 100).toLocaleString("en-US", {
     style: "currency",
     currency: "USD",
-    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    minimumFractionDigits: showCents || cents % 100 !== 0 ? 2 : 0,
   });
 }

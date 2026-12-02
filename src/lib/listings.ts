@@ -21,11 +21,9 @@ export type Filters = {
 
 export const PAGE_SIZE = 24;
 
-/** 2 = Top of Search, 1 = Hot listing (featured), 0 = regular. */
-export function tier(l: Pick<Listing, "topUntil" | "featuredUntil">, now = new Date()) {
-  if (l.topUntil && l.topUntil > now) return 2;
-  if (l.featuredUntil && l.featuredUntil > now) return 1;
-  return 0;
+/** 1 = featured in Hot Listings (paid boost active), 0 = regular. */
+export function tier(l: Pick<Listing, "featuredUntil">, now = new Date()) {
+  return l.featuredUntil && l.featuredUntil > now ? 1 : 0;
 }
 
 export function liveWhere(now = new Date()): Prisma.ListingWhereInput {
@@ -75,9 +73,11 @@ export async function searchListings(f: Filters) {
   if (f.maxYear != null) and.push({ year: { lte: f.maxYear } });
   if (f.maxMileage != null) and.push({ mileage: { lte: f.maxMileage } });
 
-  // Paid placement: Top of Search first, then Hot listings, then everything else,
-  // with the chosen sort applied inside each tier. Sorted in app code so expired
-  // boosts drop back automatically. (At large scale, move to a SQL CASE expression.)
+  // Paid placement (done in app code so expired boosts drop out automatically):
+  // page 1 mixes Hot Listings in with regular ones, alternating featured / regular,
+  // with featured listings filling at most half of page 1. When more featured
+  // listings match than fit, they take turns hourly. Everything else follows the
+  // buyer's chosen sort.
   const rows = await db.listing.findMany({ where: { AND: and }, take: 2000 });
   const by: Record<NonNullable<Filters["sort"]>, (a: Listing, b: Listing) => number> = {
     best: (a, b) => +(b.publishedAt ?? b.createdAt) - +(a.publishedAt ?? a.createdAt),
@@ -88,15 +88,48 @@ export async function searchListings(f: Filters) {
     miles_asc: (a, b) => (a.mileage ?? 1e9) - (b.mileage ?? 1e9),
   };
   const cmp = by[f.sort ?? "best"] ?? by.best;
-  rows.sort((a, b) => tier(b, now) - tier(a, now) || cmp(a, b));
+  const ordered = arrangeWithPaidSlots(rows, cmp, now);
 
   const page = f.page ?? 1;
   return {
-    total: rows.length,
+    total: ordered.length,
     page,
-    pages: Math.max(1, Math.ceil(rows.length / PAGE_SIZE)),
-    items: rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    pages: Math.max(1, Math.ceil(ordered.length / PAGE_SIZE)),
+    items: ordered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
   };
+}
+
+export const PAID_SLOTS_PAGE_ONE = PAGE_SIZE / 2;
+
+export function arrangeWithPaidSlots(rows: Listing[], cmp: (a: Listing, b: Listing) => number, now = new Date()) {
+  // Take turns: each hour the line of boosted listings shifts by the number of open
+  // spots, so when more match than fit, every one of them gets page-1 time.
+  const hour = Math.floor(now.getTime() / 3_600_000);
+  const paid = rotate(rows.filter((l) => tier(l, now) === 1), hour, PAID_SLOTS_PAGE_ONE);
+  const onPageOne = paid.slice(0, PAID_SLOTS_PAGE_ONE);
+  const overflow = paid.slice(PAID_SLOTS_PAGE_ONE);
+  const regular = rows.filter((l) => tier(l, now) === 0).sort(cmp);
+
+  // Page 1: alternate boosted / regular. Regular spots only take unboosted listings,
+  // so overflow boosts can't crowd page 1 (unless there aren't enough regular ones).
+  const out: Listing[] = [];
+  let p = 0, r = 0, o = 0;
+  while (out.length < PAGE_SIZE && (p < onPageOne.length || r < regular.length || o < overflow.length)) {
+    const paidTurn = out.length % 2 === 0;
+    if (paidTurn && p < onPageOne.length) out.push(onPageOne[p++]);
+    else if (r < regular.length) out.push(regular[r++]);
+    else if (p < onPageOne.length) out.push(onPageOne[p++]);
+    else out.push(overflow[o++]);
+  }
+  // Later pages: leftover boosts rejoin regular listings in the buyer's sort order.
+  return [...out, ...[...onPageOne.slice(p), ...overflow.slice(o), ...regular.slice(r)].sort(cmp)];
+}
+
+function rotate(items: Listing[], hour: number, spots: number) {
+  if (items.length <= 1) return items;
+  const line = [...items].sort((a, b) => (a.id < b.id ? -1 : 1));
+  const start = (hour * spots) % line.length;
+  return [...line.slice(start), ...line.slice(0, start)];
 }
 
 export function photosOf(l: Pick<Listing, "photos">): string[] {

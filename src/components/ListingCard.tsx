@@ -19,7 +19,7 @@ export default function ListingCard({ l }: { l: Listing }) {
     <Link
       href={`/listing/${l.id}`}
       className={`card group block overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg ${
-        t === 2 ? "ring-2 ring-brand" : ""
+        t === 1 ? "ring-2 ring-brand" : ""
       }`}
     >
       <div className="relative aspect-[4/3] bg-navy-soft">
@@ -33,7 +33,6 @@ export default function ListingCard({ l }: { l: Listing }) {
           {money(l.priceCents)}
         </span>
         <div className="absolute right-2 top-2 flex flex-col items-end gap-1">
-          {t === 2 && <span className="rounded bg-brand px-2 py-0.5 text-xs font-bold text-white">⬆ TOP PICK</span>}
           {t >= 1 && <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white">🔥 Hot</span>}
           {l.isDealer && <span className="rounded bg-white px-2 py-0.5 text-xs font-bold text-navy">✓ Dealer</span>}
         </div>

@@ -12,7 +12,7 @@ export async function publishListing(fd: FormData) {
   const user = await requireUser();
   const id = String(fd.get("id"));
   const plan = String(fd.get("plan")) as ListingPlanKey | "dealer";
-  const boost = String(fd.get("boost") || "") as "" | "FEATURED" | "TOP";
+  const boost = fd.get("boost") === "FEATURED" ? "FEATURED" : "";
   const l = await db.listing.findUnique({ where: { id } });
   if (!l || l.sellerId !== user.id) redirect("/dashboard");
 
@@ -37,7 +37,7 @@ export async function publishListing(fd: FormData) {
   }
 
   if (!(plan in LISTING_PLANS)) redirect(`/sell/${id}/publish`);
-  // A boost picked at publish time rides along in the same checkout ("30d+TOP").
+  // A boost picked at publish time rides along in the same checkout ("30d+FEATURED").
   const p = await db.purchase.create({
     data: {
       userId: user.id, listingId: id, kind: "LISTING",
@@ -48,16 +48,14 @@ export async function publishListing(fd: FormData) {
   redirect(await startCheckout(p.id));
 }
 
-async function buyBoostFor(userId: string, listingId: string, kind: "FEATURED" | "TOP"): Promise<never> {
+async function buyBoostFor(userId: string, listingId: string, kind: "FEATURED"): Promise<never> {
   // Dealers get free Hot Listing boosts each month.
-  if (kind === "FEATURED") {
-    const a = await dealerAllowance(userId);
-    if (a.boostsLeft > 0) {
-      const p = await db.purchase.create({ data: { userId, listingId, kind, amountCents: 0 } });
-      await fulfillPurchase(p.id);
-      await db.user.update({ where: { id: userId }, data: { dealerBoostsUsed: { increment: 1 } } });
-      redirect(`/listing/${listingId}?boosted=1`);
-    }
+  const a = await dealerAllowance(userId);
+  if (a.boostsLeft > 0) {
+    const p = await db.purchase.create({ data: { userId, listingId, kind, amountCents: 0 } });
+    await fulfillPurchase(p.id);
+    await db.user.update({ where: { id: userId }, data: { dealerBoostsUsed: { increment: 1 } } });
+    redirect(`/listing/${listingId}?boosted=1`);
   }
   const p = await db.purchase.create({ data: { userId, listingId, kind, amountCents: BOOSTS[kind].cents } });
   redirect(await startCheckout(p.id));
@@ -66,8 +64,7 @@ async function buyBoostFor(userId: string, listingId: string, kind: "FEATURED" |
 export async function buyBoost(fd: FormData) {
   const user = await requireUser();
   const id = String(fd.get("id"));
-  const kind = String(fd.get("kind")) as "FEATURED" | "TOP";
-  if (!(kind in BOOSTS)) redirect("/dashboard");
+  const kind = "FEATURED";
   const l = await db.listing.findUnique({ where: { id } });
   if (!l || l.sellerId !== user.id || l.status !== "ACTIVE") redirect("/dashboard");
   await buyBoostFor(user.id, id, kind);

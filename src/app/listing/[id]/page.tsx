@@ -94,7 +94,6 @@ export default async function ListingPage({ params, searchParams }: P) {
         <aside className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
           <div className="card p-5">
             <div className="flex flex-wrap gap-1.5">
-              {t === 2 && <span className="rounded bg-brand px-2 py-0.5 text-xs font-bold text-white">⬆ TOP PICK</span>}
               {t >= 1 && <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white">🔥 Hot listing</span>}
               {l.isDealer && <span className="rounded bg-navy px-2 py-0.5 text-xs font-bold text-white">✓ Dealer</span>}
             </div>
@@ -127,15 +126,16 @@ export default async function ListingPage({ params, searchParams }: P) {
           {owner && live && (
             <div className="card space-y-3 p-5">
               <p className="display text-xl font-bold">Get more buyers</p>
-              {(["FEATURED", "TOP"] as const).map((k) => (
-                <form key={k} action={buyBoost} className="rounded-lg border border-black/10 p-3">
-                  <input type="hidden" name="id" value={l.id} />
-                  <input type="hidden" name="kind" value={k} />
-                  <p className="font-semibold">{BOOSTS[k].label} · {money(BOOSTS[k].cents)}</p>
-                  <p className="text-xs text-black/60">{BOOSTS[k].blurb}</p>
-                  <button className="btn-dark mt-2 w-full">Boost</button>
-                </form>
-              ))}
+              {t === 1 ? (
+                <p className="rounded-lg border border-black/10 p-3 text-sm">🔥 Featured in Hot Listings until <b>{l.featuredUntil?.toLocaleDateString()}</b>. Buy again to add 7 more days.</p>
+              ) : null}
+              <form action={buyBoost} className="rounded-lg border border-black/10 p-3">
+                <input type="hidden" name="id" value={l.id} />
+                <p className="font-semibold">🔥 {BOOSTS.FEATURED.label}</p>
+                <p className="text-xs text-black/60">{BOOSTS.FEATURED.blurb}</p>
+                <p className="mt-1 text-sm font-semibold text-brand">+{money(BOOSTS.FEATURED.cents, true)} for {BOOSTS.FEATURED.days} days</p>
+                <button className="btn-dark mt-2 w-full">{t === 1 ? "Add 7 more days" : "Feature it"}</button>
+              </form>
               <form action={setListingStatus}>
                 <input type="hidden" name="id" value={l.id} /><input type="hidden" name="status" value="SOLD" />
                 <button className="btn-ghost w-full">Mark as sold</button>

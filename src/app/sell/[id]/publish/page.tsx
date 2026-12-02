@@ -46,25 +46,18 @@ export default async function Publish({ params, searchParams }: { params: Promis
           </div>
         </section>
 
-        <section className="card p-5">
-          <h2 className="display text-2xl font-bold">Want it seen first? <span className="text-base font-normal text-black/50">(optional)</span></h2>
-          <div className="mt-3 grid gap-3">
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-black/10 p-4 has-[:checked]:border-brand">
-              <input type="radio" name="boost" value="" defaultChecked className="mt-1" />
-              <span><b>No boost</b><br /><span className="text-sm text-black/60">Standard placement, sorted by newest.</span></span>
-            </label>
-            {(["FEATURED", "TOP"] as const).map((k) => (
-              <label key={k} className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-black/10 p-4 has-[:checked]:border-brand has-[:checked]:bg-blue-50">
-                <input type="radio" name="boost" value={k} className="mt-1" />
-                <span>
-                  <b>{k === "TOP" ? "⬆" : "🔥"} {BOOSTS[k].label} · +{money(BOOSTS[k].cents)}</b>
-                  {k === "FEATURED" && dealer.boostsLeft > 0 && <span className="ml-2 rounded bg-green-100 px-1.5 text-xs font-semibold text-green-800">free for dealers ({dealer.boostsLeft} left)</span>}
-                  <br /><span className="text-sm text-black/60">{BOOSTS[k].blurb}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </section>
+        <label className="flex cursor-pointer items-start gap-4 rounded-xl border-2 border-blue-200 bg-blue-50/60 p-5 transition has-[:checked]:border-brand has-[:checked]:bg-blue-50">
+          <input type="checkbox" name="boost" value="FEATURED" className="mt-1.5 h-5 w-5 flex-none accent-[#1d5bd8]" />
+          <span>
+            <span className="block text-lg font-semibold">🔥 {BOOSTS.FEATURED.label}</span>
+            <span className="mt-1 block text-black/70">{BOOSTS.FEATURED.blurb}</span>
+            <span className="mt-2 block font-semibold text-brand">
+              {dealer.boostsLeft > 0
+                ? <>Free with your dealer plan ({dealer.boostsLeft} left this month)</>
+                : <>+{money(BOOSTS.FEATURED.cents, true)} for {BOOSTS.FEATURED.days} days</>}
+            </span>
+          </span>
+        </label>
 
         <button className="btn-primary w-full py-3.5 text-base">Continue to payment →</button>
         <p className="text-center text-xs text-black/50">

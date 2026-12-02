@@ -7,7 +7,7 @@ export default function Pricing() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="display text-5xl font-bold">Simple pricing</h1>
-      <p className="mt-2 text-black/60">Cheap to list. Pay more only if you want to be seen first.</p>
+      <p className="mt-2 text-black/60">Cheap to list. Pay a little more to land on the first page.</p>
 
       <h2 className="display mt-10 text-3xl font-bold">List a truck</h2>
       <div className="mt-3 grid gap-4 sm:grid-cols-3">
@@ -20,17 +20,13 @@ export default function Pricing() {
         ))}
       </div>
 
-      <h2 className="display mt-10 text-3xl font-bold">Get to the top</h2>
-      <div className="mt-3 grid gap-4 sm:grid-cols-2">
-        {(["FEATURED", "TOP"] as const).map((k) => (
-          <div key={k} className={`card p-6 ${k === "TOP" ? "ring-2 ring-brand" : ""}`}>
-            <p className="font-semibold">{k === "TOP" ? "⬆" : "🔥"} {BOOSTS[k].label}</p>
-            <p className="display text-5xl font-extrabold">{money(BOOSTS[k].cents)}<span className="text-lg font-semibold text-black/50"> / {BOOSTS[k].days} days</span></p>
-            <p className="mt-2 text-sm text-black/60">{BOOSTS[k].blurb}</p>
-          </div>
-        ))}
+      <h2 className="display mt-10 text-3xl font-bold">Want more eyes?</h2>
+      <div className="card mt-3 p-6 ring-2 ring-brand">
+        <p className="font-semibold">🔥 {BOOSTS.FEATURED.label}</p>
+        <p className="display text-5xl font-extrabold">+{money(BOOSTS.FEATURED.cents, true)}<span className="text-lg font-semibold text-black/50"> for {BOOSTS.FEATURED.days} days</span></p>
+        <p className="mt-2 text-sm text-black/60">{BOOSTS.FEATURED.blurb}</p>
       </div>
-      <p className="mt-3 text-sm text-black/60">How search ranks listings: <b>Top of Search</b> first, then <b>Hot Listings</b>, then everything else. The buyer&apos;s chosen sort (newest, price, miles) applies within each group.</p>
+      <p className="mt-3 text-sm text-black/60">How search works: the first page of results mixes featured listings in with regular ones, up to half the page. If more featured listings match than there are spots, they take turns hour by hour. After page one, everything follows the buyer&apos;s chosen sort (newest, price, miles).</p>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
         <div className="card border-0 bg-gradient-to-br from-navy to-brand-deep p-6 text-white">

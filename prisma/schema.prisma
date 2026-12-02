@@ -78,7 +78,6 @@ model Listing {
   publishedAt  DateTime?
   expiresAt    DateTime?
   featuredUntil DateTime? // "Hot listing" boost
-  topUntil      DateTime? // "Top of search" boost
   isDealer     Boolean  @default(false)
   views        Int      @default(0)
 
@@ -99,7 +98,7 @@ model Purchase {
   listingId  String?
   listing    Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
 
-  // LISTING | FEATURED | TOP | UNLOCK | DEALER
+  // LISTING | FEATURED | UNLOCK | DEALER
   kind        String
   option      String?  // e.g. pricing plan key "30d"
   amountCents Int

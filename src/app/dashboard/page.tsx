@@ -63,7 +63,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded px-2 py-0.5 text-xs font-bold ${badge[st]}`}>{st}</span>
-                  {t === 2 && <span className="rounded bg-brand px-2 py-0.5 text-xs font-bold text-white">TOP until {l.topUntil?.toLocaleDateString()}</span>}
                   {t === 1 && <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white">HOT until {l.featuredUntil?.toLocaleDateString()}</span>}
                 </div>
                 <Link href={`/listing/${l.id}`} className="mt-1 block truncate font-semibold hover:underline">{l.title}</Link>
@@ -77,7 +76,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 {(st === "DRAFT" || st === "EXPIRED" || st === "ACTIVE") && (
                   <Link href={`/sell/${l.id}/publish`} className="btn-dark">{st === "DRAFT" ? "Publish" : st === "EXPIRED" ? "Relist" : "Extend"}</Link>
                 )}
-                {st === "ACTIVE" && <Link href={`/listing/${l.id}`} className="btn-primary">Boost</Link>}
+                {st === "ACTIVE" && <Link href={`/listing/${l.id}`} className="btn-primary">🔥 Feature</Link>}
                 {st === "DRAFT" && (
                   <form action={deleteDraft}><input type="hidden" name="id" value={l.id} /><button className="btn-ghost text-red-700">Delete</button></form>
                 )}
@@ -95,7 +94,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               {purchases.map((p) => (
                 <tr key={p.id} className="border-b border-black/5 last:border-0">
                   <td className="p-3">{p.paidAt?.toLocaleDateString()}</td>
-                  <td className="p-3">{p.kind === "LISTING" ? "Listing" : p.kind === "FEATURED" ? "Hot Listing boost" : p.kind === "TOP" ? "Top of Search boost" : p.kind === "UNLOCK" ? "Contact unlock" : "Dealer membership"}
+                  <td className="p-3">{p.kind === "LISTING" ? "Listing" : p.kind === "FEATURED" ? "Hot Listing boost" : p.kind === "UNLOCK" ? "Contact unlock" : "Dealer membership"}
                     {p.listing && <span className="text-black/50"> · {p.listing.title}</span>}</td>
                   <td className="p-3 text-right font-medium">{money(p.amountCents)}</td>
                 </tr>

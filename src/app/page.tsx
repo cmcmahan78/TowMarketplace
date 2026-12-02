@@ -14,7 +14,7 @@ export default async function Home() {
   const [hot, latest, counts] = await Promise.all([
     db.listing.findMany({
       where: { ...liveWhere(now), featuredUntil: { gt: now } },
-      orderBy: [{ topUntil: "desc" }, { featuredUntil: "desc" }],
+      orderBy: { featuredUntil: "desc" },
       take: 8,
     }),
     db.listing.findMany({ where: liveWhere(now), orderBy: { publishedAt: "desc" }, take: 8 }),
@@ -94,7 +94,7 @@ export default async function Home() {
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {[
             ["01", "List your truck", "Upload photos and fill in the spec sheet: chassis, body, bed, capacity, wheel-lift and CDL. Buyers see exactly what they're getting."],
-            ["02", "Pay a small fee to go live", `Listings start at ${money(LISTING_PLANS["30d"].cents)} for 30 days. Want more eyes? Add a Hot Listing or Top of Search boost to jump ahead of the pack.`],
+            ["02", "Pay a small fee to go live", `Listings start at ${money(LISTING_PLANS["30d"].cents)} for 30 days. Want more eyes? Feature it in Hot Listings for $5 to land on the home page and the first page of search.`],
             ["03", "Talk to serious buyers", "Buyers pay a small fee to contact you, so you hear from people who mean it. Message or call, then close the deal your way."],
           ].map(([n, t, d]) => (
             <div key={n} className="card p-6">

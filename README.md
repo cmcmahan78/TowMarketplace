@@ -11,12 +11,11 @@ All prices are in `src/lib/pricing.ts`. Change them there.
 | What | Who pays | Price | What it does |
 |---|---|---|---|
 | Listing, 30 / 45 / 60 days | Seller | $4.99 / $7.99 / $12.99 | Publishes the listing for that long |
-| 🔥 Hot Listing | Seller | $5 for 7 days | Badge, shown on the home page, ranks above regular listings |
-| ⬆ Top of Search | Seller | $9.99 for 7 days | Pinned above everything in search and its category, plus the Hot badge |
+| 🔥 Feature in Hot Listings | Seller | +$5.00 for 7 days | Hot Listings row on the home page, first page of search, 🔥 badge |
 | Dealer plan | Dealer | $199/month | 20 listings a month, 60-day runs, Dealer badge, 2 free Hot boosts a month |
-| Contact unlock | Buyer | $4.99 per listing | Unlocks messaging and the seller's phone number |
+| Contact unlock | Buyer | $1 per listing | Unlocks messaging and the seller's phone number |
 
-**Search order:** Top of Search listings come first, then Hot Listings, then everyone else. The buyer's chosen sort (newest, price, miles, year) applies within each group. When a boost runs out, the listing drops back on its own.
+**Search order:** page 1 of every search mixes featured (Hot Listing) listings in with regular ones, alternating, up to half the page. If more featured listings match than there are spots, they take turns hourly. After page 1, everything follows the buyer's chosen sort. When a boost runs out, the listing drops back on its own.
 
 ## Features
 
