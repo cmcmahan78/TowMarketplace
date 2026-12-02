@@ -48,6 +48,9 @@ async function main() {
   await db.listing.create({ data: base(joe.id, { category: "wrecker-medium", title: "2008 International 4300 Century 3212", priceCents: 39_000_00, year: 2008, make: "International", city: "Tulsa", state: "OK", expiresAt: days(-2), photos: '["/demo/truck2.svg"]', description: "Medium-duty wrecker, 12 ton. Expired demo listing." }) });
   await db.listing.create({ data: { sellerId: joe.id, status: "DRAFT", category: "rollback", title: "2012 Hino 258 Rollback (draft)", priceCents: 33_000_00, city: "Atlanta", state: "GA", photos: '["/demo/truck6.svg"]', description: "Draft listing waiting to be published." } });
 
+  // Demo addresses aren't real inboxes: never email them (bounces hurt sender reputation).
+  await db.user.updateMany({ where: { email: { endsWith: "@demo.towtruckmarket.com" } }, data: { emailNotifications: false } });
+
   console.log("Seeded. Demo logins (password demo1234): joe@, dealer@, buyer@demo.towtruckmarket.com, admin@towtruckmarket.com");
 }
 
