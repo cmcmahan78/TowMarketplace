@@ -1,13 +1,13 @@
-// TowTruckMarket data model.
-// Local dev uses SQLite. For production change provider to "postgresql".
+// TowTruckMarket data model (Postgres; production runs on Supabase).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // Supabase: pooled connection (port 6543) for the app
+  directUrl = env("DIRECT_URL")   // Supabase: direct connection (port 5432) for migrations
 }
 
 model User {

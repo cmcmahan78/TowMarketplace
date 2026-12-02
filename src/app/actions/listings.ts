@@ -58,7 +58,9 @@ export async function saveListing(_: FormState, fd: FormData): Promise<FormState
   } catch (e) {
     return { error: (e as Error).message };
   }
-  const keep = fd.getAll("keepPhotos").map(String);
+  // Only keep photos that already belong to this listing (the list comes from the browser).
+  const current = existing ? (JSON.parse(existing.photos) as string[]) : [];
+  const keep = fd.getAll("keepPhotos").map(String).filter((u) => current.includes(u));
   const photos = JSON.stringify([...keep, ...newPhotos].slice(0, 20));
   if (!existing && newPhotos.length === 0) return { error: "Add at least one photo" };
 

@@ -54,9 +54,9 @@ export async function searchListings(f: Filters) {
   if (f.q) {
     for (const word of f.q.split(/\s+/).slice(0, 6)) {
       and.push({ OR: [
-        { title: { contains: word } }, { description: { contains: word } },
-        { make: { contains: word } }, { model: { contains: word } },
-        { bodyMake: { contains: word } }, { city: { contains: word } },
+        { title: { contains: word, mode: "insensitive" } }, { description: { contains: word, mode: "insensitive" } },
+        { make: { contains: word, mode: "insensitive" } }, { model: { contains: word, mode: "insensitive" } },
+        { bodyMake: { contains: word, mode: "insensitive" } }, { city: { contains: word, mode: "insensitive" } },
       ] });
     }
   }

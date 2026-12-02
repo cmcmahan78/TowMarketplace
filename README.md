@@ -34,8 +34,8 @@ All prices are in `src/lib/pricing.ts`. Change them there.
 
 ```bash
 npm install
-cp .env.example .env
-npm run setup      # creates the database and loads demo listings
+cp .env.example .env   # then set DATABASE_URL and DIRECT_URL to a Postgres database (a Supabase dev project works)
+npm run setup      # creates the tables in your Postgres database and loads demo listings
 npm run dev        # http://localhost:3000
 ```
 
@@ -48,8 +48,8 @@ With no Stripe key set, the site runs in **demo payment mode**: a "Simulate succ
 The full launch plan is in [LAUNCH.md](LAUNCH.md).
 
 1. **Buy the domain** towtruckmarket.com (Cloudflare, Porkbun or Namecheap).
-2. **Database:** create a Postgres database (Neon, Supabase or Railway). In `prisma/schema.prisma` change `provider = "sqlite"` to `"postgresql"` and set `DATABASE_URL`.
-3. **Photo storage:** uploads currently go to the server's disk (`uploads/`). That works on a VPS (Railway, Render, Fly.io with a volume) but not on Vercel. For Vercel, swap `src/lib/storage.ts` to Cloudflare R2, S3 or Vercel Blob.
+2. **Database:** create a Supabase project. Set `DATABASE_URL` (transaction pooler, port 6543) and `DIRECT_URL` (port 5432), then run `npm run db:migrate`.
+3. **Photo storage:** set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, then run `npm run supabase:setup` once to create the public `listing-photos` bucket. Without them, photos are saved to the local `uploads/` folder (fine for development).
 4. **Stripe:** create an account. Set `STRIPE_SECRET_KEY`. Add a webhook pointing at `https://towtruckmarket.com/api/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid` and `customer.subscription.deleted`, then set `STRIPE_WEBHOOK_SECRET`. Turn on the Customer Portal in Stripe settings. Create promo codes such as `FOUNDINGDEALER` (100% off, first month) for dealer launch offers.
 5. **Google sign-in:** in Google Cloud create an OAuth client (Web application) with redirect URI `https://towtruckmarket.com/api/auth/google/callback`, then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Without them the Google button shows a "not set up yet" message.
 6. Set `AUTH_SECRET` (generate it with `openssl rand -hex 32`), `APP_URL=https://towtruckmarket.com`, and `ADMIN_EMAILS`.
@@ -57,7 +57,7 @@ The full launch plan is in [LAUNCH.md](LAUNCH.md).
 
 ## Tech
 
-Next.js 15 (App Router, server actions), React 19, Tailwind CSS 4, Prisma (SQLite locally, Postgres in production), Stripe Checkout and Billing, email/password auth with signed httpOnly cookies.
+Next.js 15 (App Router, server actions), React 19, Tailwind CSS 4, Prisma with Postgres (Supabase in production), Supabase Storage for photos, Stripe Checkout and Billing, email/password auth with signed httpOnly cookies.
 
 ## Next steps
 
