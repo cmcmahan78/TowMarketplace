@@ -1,0 +1,82 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>TowTruckMarket Logo Concepts</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#1d5bd8;--deep:#1746b0;--sky:#8ab8ff;--navy:#0b1f44}
+*{box-sizing:border-box}body{margin:0;background:#eef2f8;font-family:Inter,sans-serif;color:var(--navy);padding:40px}
+h1{font:800 44px "Barlow Condensed";margin:0}.sub{color:#5a6785;margin:4px 0 28px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.card{background:#fff;border-radius:18px;border:1px solid #dfe5ef;overflow:hidden}
+.head{padding:18px 22px 6px}.head b{font:700 26px "Barlow Condensed"}.head span{color:#1d5bd8;font:700 26px "Barlow Condensed";margin-right:8px}
+.head p{margin:4px 0 0;color:#5a6785;font-size:14px}
+.light,.dark{display:flex;align-items:center;justify-content:center;height:150px}
+.dark{background:var(--navy)}
+.icons{display:flex;gap:22px;align-items:end;padding:16px 22px;border-top:1px solid #eef1f6;font-size:11px;color:#7a86a3}
+.icons div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.lock{display:flex;align-items:center;gap:14px}
+.word{font-family:"Barlow Condensed";font-weight:800;line-height:.86;letter-spacing:.5px}
+</style></head><body>
+<h1>TowTruckMarket logo concepts</h1>
+<p class="sub">Each concept shown on white, on navy, and at app-icon and browser-tab sizes.</p>
+<div class="grid" id="grid"></div>
+<script>
+const C={brand:"#1d5bd8",deep:"#1746b0",sky:"#8ab8ff",navy:"#0b1f44",w:"#fff"};
+
+// ---- Marks (64x64). t = colors for the background they sit on.
+const marks={
+  hook:(t)=>`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${t.tile}"/>
+    <rect x="10" y="12" width="40" height="8.5" rx="2" fill="${t.ink}"/>
+    <rect x="21" y="20" width="9" height="33" rx="2" fill="${t.ink}"/>
+    <path d="M45 20.5V31" stroke="${t.acc}" stroke-width="2.6"/>
+    <path d="M45 31V40A5.5 5.5 0 1 1 34 40" fill="none" stroke="${t.ink}" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M31.2 41.8L34 36.2L36.8 41.8Z" fill="${t.ink}"/></svg>`,
+  shield:(t)=>`<svg viewBox="0 0 64 64"><path d="M32 3L57 10V30C57 46 46 56 32 61C18 56 7 46 7 30V10Z" fill="${t.tile}"/>
+    <path d="M32 7.5L53 13.4V30C53 43.5 44 52 32 56.5C20 52 11 43.5 11 30V13.4Z" fill="none" stroke="${t.acc}" stroke-width="1.4"/>
+    <path d="M14 30L36 25.5V29L14.5 33Z" fill="${t.ink}"/>
+    <path d="M37 21H45L50 27.5V34H37Z" fill="${t.ink}"/><path d="M39.2 23.2H44L47.4 27.6H39.2Z" fill="${t.tile}"/>
+    <rect x="13" y="33" width="37" height="2.6" fill="${t.ink}"/>
+    <circle cx="20" cy="37.5" r="3.4" fill="${t.ink}" stroke="${t.tile}" stroke-width="1.6"/>
+    <circle cx="44" cy="37.5" r="3.4" fill="${t.ink}" stroke="${t.tile}" stroke-width="1.6"/>
+    <text x="32" y="52" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="10.5" letter-spacing="1" fill="${t.ink}">TTM</text></svg>`,
+  boom:(t)=>`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="${t.tile}"/>
+    <path d="M13 47L41 21" stroke="${t.ink}" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M35.5 16.5L49 13L45.5 26.5Z" fill="${t.ink}"/>
+    <path d="M44 24V38" stroke="${t.acc}" stroke-width="2.4"/>
+    <path d="M44 38V41.5A3.4 3.4 0 1 1 37.2 41.5" fill="none" stroke="${t.acc}" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="9" y="46" width="22" height="5" rx="2" fill="${t.ink}"/></svg>`,
+  ramp:(t)=>`<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${t.tile}"/>
+    <text x="32" y="38" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="30" fill="${t.ink}" letter-spacing="-1">TT</text>
+    <path d="M10 49L42 41H54V45H43Z" fill="${t.acc}"/>
+    <circle cx="18" cy="51" r="3" fill="${t.ink}"/><circle cx="47" cy="49" r="3" fill="${t.ink}"/></svg>`
+};
+const onWhite={tile:C.brand,ink:C.w,acc:C.sky};
+const onWhiteShield={tile:C.navy,ink:C.w,acc:C.sky};
+const onNavy={tile:C.brand,ink:C.w,acc:C.sky};
+const onNavyShield={tile:C.brand,ink:C.w,acc:C.navy};
+
+function word(dark,stack){
+  const a=dark?C.w:C.navy,b=dark?C.sky:C.brand;
+  return stack
+   ? `<div class="word" style="font-size:40px;color:${a}">TOWTRUCK<br><span style="color:${b}">MARKET</span></div>`
+   : `<div class="word" style="font-size:44px;color:${a}">TOWTRUCK<span style="color:${b}">MARKET</span></div>`;
+}
+const concepts=[
+  {id:"hook",n:"A",name:"Hook-T",desc:"A bold T with a tow hook hanging from its arm on a cable. Simple, strong, and still readable as a browser tab icon.",stack:false,t:[onWhite,onNavy]},
+  {id:"shield",n:"B",name:"Fleet Badge",desc:"A trucking-company shield with a rollback inside. Classic and premium, and it looks great on truck doors and shirts.",stack:true,t:[onWhiteShield,onNavyShield]},
+  {id:"boom",n:"C",name:"Boom Arrow",desc:"A wrecker boom that doubles as an up arrow, for selling fast and moving up. Modern, like a tech or marketplace brand.",stack:false,t:[onWhite,onNavy]},
+  {id:"ramp",n:"D",name:"Flatbed TT",desc:"A TT monogram riding on a tilted rollback bed. Clean and simple; the bed doubles as an underline.",stack:true,t:[onWhite,onNavy]},
+];
+document.getElementById("grid").innerHTML=concepts.map(c=>`
+ <div class="card">
+  <div class="head"><span>${c.n}</span><b>${c.name}</b><p>${c.desc}</p></div>
+  <div class="light"><div class="lock"><div style="width:72px;height:72px">${marks[c.id](c.t[0])}</div>${word(false,c.stack)}</div></div>
+  <div class="dark"><div class="lock"><div style="width:72px;height:72px">${marks[c.id](c.t[1])}</div>${word(true,c.stack)}</div></div>
+  <div class="icons">
+   <div><div style="width:96px;height:96px">${marks[c.id](c.t[0])}</div>App icon</div>
+   <div><div style="width:48px;height:48px">${marks[c.id](c.t[0])}</div>48px</div>
+   <div><div style="width:24px;height:24px">${marks[c.id](c.t[0])}</div>Tab</div>
+   <div style="margin-left:auto;align-items:flex-start;font-size:12px;color:#5a6785;max-width:230px">Current logo for comparison:
+     <svg viewBox="0 0 48 32" style="width:44px"><rect x="1" y="12" width="22" height="12" rx="2" fill="#1d5bd8"/><path d="M23 8h9l6 8v8H23z" fill="#1d5bd8"/><path d="M26 11h5l3.5 5H26z" fill="#0b1f44"/><path d="M1 12 L14 3" stroke="#1d5bd8" stroke-width="2.5" stroke-linecap="round"/><circle cx="9" cy="26" r="4" fill="#fff" stroke="#0b1f44" stroke-width="2"/><circle cx="31" cy="26" r="4" fill="#fff" stroke="#0b1f44" stroke-width="2"/></svg></div>
+  </div>
+ </div>`).join("");
+</script></body></html>
