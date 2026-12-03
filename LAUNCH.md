@@ -33,7 +33,8 @@ Already done: listings, search and filters, Hot Listings boost, dealer plan, $1 
 
 Already saved in Vercel: `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (a site-only key named `vercel_site`), `SUPABASE_BUCKET`, `AUTH_SECRET`, `APP_URL`, and **temporarily** `ALLOW_DEMO_PAYMENTS=1`.
 
-- [ ] **Before launch: delete `ALLOW_DEMO_PAYMENTS`** in Vercel once the Stripe keys are in (otherwise anyone could publish for free).
+- [x] `ALLOW_DEMO_PAYMENTS` removed; Stripe (test mode) connected with its webhook.
+- [ ] At launch: switch to Stripe **live** keys and create a live-mode webhook.
 - [ ] When the custom domain is added, change `APP_URL` to `https://towtruckmarket.com`.
 
 | Setting | Value |

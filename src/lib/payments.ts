@@ -3,12 +3,15 @@ import { db } from "./db";
 import { later, notifyContactUnlocked, notifyListingPublished } from "./notify";
 import { BOOSTS, DEALER_PLAN, LISTING_PLANS, type BoostKind, type ListingPlanKey } from "./pricing";
 
-export const stripeEnabled = () => !!process.env.STRIPE_SECRET_KEY;
+// STRIPE_SECRET_KEY is the standard name; "Stripe_Secret_Key" is accepted too (it's how the key was
+// first saved in Vercel, and Vercel doesn't allow renaming protected settings).
+const stripeKey = () => process.env.STRIPE_SECRET_KEY || process.env.Stripe_Secret_Key;
+export const stripeEnabled = () => !!stripeKey();
 /** Demo payments (the "simulate payment" button) are for local testing only, never on the live site. */
 export const demoPaymentsAllowed = () => !stripeEnabled() && (process.env.NODE_ENV !== "production" || process.env.ALLOW_DEMO_PAYMENTS === "1");
 let _stripe: Stripe | null = null;
 export function stripe() {
-  if (!_stripe) _stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+  if (!_stripe) _stripe = new Stripe(stripeKey()!);
   return _stripe;
 }
 const appUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
