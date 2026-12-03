@@ -35,6 +35,7 @@ Already saved in Vercel: `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE
 
 - [x] `ALLOW_DEMO_PAYMENTS` removed; Stripe (test mode) connected with its webhook.
 - [ ] At launch: switch to Stripe **live** keys and create a live-mode webhook.
+- [ ] Decide on Stripe **Managed Payments** (Stripe handles sales tax as merchant of record, extra fee). It's on by default in your Stripe account but switched off in our checkouts for now; turning it on needs a product tax code on each item.
 - [ ] When the custom domain is added, change `APP_URL` to `https://towtruckmarket.com`.
 
 | Setting | Value |

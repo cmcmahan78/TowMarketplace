@@ -39,6 +39,10 @@ export async function startCheckout(purchaseId: string): Promise<string> {
     customer_email: p.user.stripeCustomerId ? undefined : p.user.email,
     customer: p.user.stripeCustomerId ?? undefined,
     metadata: { purchaseId: p.id },
+    // Standard Stripe checkout. The account has Stripe "Managed Payments" (Stripe as merchant of
+    // record) on by default, which requires a product tax code on every item; it's off here until
+    // that's decided. See LAUNCH.md.
+    managed_payments: { enabled: false },
     success_url: `${appUrl()}/checkout/success?pid=${p.id}`,
     cancel_url: `${appUrl()}${p.listingId ? `/listing/${p.listingId}` : "/dashboard"}`,
   };
