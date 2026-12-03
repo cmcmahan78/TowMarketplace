@@ -24,8 +24,8 @@ What's left to take the site from "working on a test server" to "live at towtruc
 - [ ] **To switch emails on:** create a Resend account, verify the sending domain (towtruckmarket.com), then add `RESEND_API_KEY` and `EMAIL_FROM` in Vercel. Until then emails are skipped.
 - [x] Large photos are shrunk in the browser before upload (max 2000px, JPEG).
 - [x] Spam protection (limits on logins, sign-ups, reset emails, messages, saves, new listings; hidden bot trap on sign-up) and "Report listing" with admin review.
-- [ ] Remove the demo users and demo listings; start with an empty database.
-- [ ] Merge the `towtruckmarket-app` branch into `main` on GitHub.
+- [x] Sample listings removed from the live site.
+- [x] Code merged into `main`; every push to `main` deploys the live site automatically.
 
 Already done: listings, search and filters, Hot Listings boost, dealer plan, $1 contact unlock, messaging, saved listings, Google and email sign-in, admin page, phone layout, and safety guards (demo payments and the placeholder secret key are both blocked on the live site).
 
