@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser, isAdmin } from "@/lib/auth";
 import { savePhotos, verifyUploads } from "@/lib/storage";
+import { allow } from "@/lib/ratelimit";
 import { CATEGORIES, US_STATES } from "@/lib/catalog";
 import type { FormState } from "./auth";
 
@@ -50,6 +51,8 @@ export async function saveListing(_: FormState, fd: FormData): Promise<FormState
 
   const id = String(fd.get("id") || "");
   const existing = id ? await db.listing.findUnique({ where: { id } }) : null;
+  if (!existing && !(await allow([{ key: `newlisting:user:${user.id}`, max: 20, windowMinutes: 1440 }])))
+    return { error: "You've created a lot of listings today. Please try again tomorrow, or contact us if you're a dealer." };
   if (id && (!existing || existing.sellerId !== user.id)) return { error: "Listing not found" };
 
   let newPhotos: string[] = [];

@@ -18,6 +18,7 @@ model User {
   passwordHash String?           // null for accounts that only use Google sign-in
   googleId     String?  @unique  // Google account ID ("sub") when linked
   emailNotifications Boolean @default(true) // saves, messages, expiring listings
+  sessionVersion Int @default(0) // bump to sign out every device (e.g. after a password reset)
   name         String
   phone        String?
   companyName  String?
@@ -40,6 +41,8 @@ model User {
   messages      Message[]
   saved         SavedListing[]
   notifications NotificationLog[]
+  passwordResets PasswordReset[]
+  reports       Report[]
 }
 
 model Listing {
@@ -94,6 +97,7 @@ model Listing {
   threads   Thread[]
   savedBy   SavedListing[]
   dailyStats ListingDailyStat[]
+  reports   Report[]
 
   @@index([status, category])
   @@index([status, expiresAt])
@@ -174,4 +178,41 @@ model ListingDailyStat {
   views     Int      @default(0)
 
   @@id([listingId, day])
+}
+
+// One-time "Forgot password" links. Only a hash of the token is stored.
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+// Attempts counted for spam/abuse limits (logins, sign-ups, messages, reports...).
+model RateEvent {
+  id        String   @id @default(cuid())
+  key       String   // e.g. "login:ip:1.2.3.4"
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+// "Report listing" from buyers, reviewed on the admin page.
+model Report {
+  id         String    @id @default(cuid())
+  listingId  String
+  listing    Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporterId String
+  reporter   User      @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason     String    // SCAM | MISLEADING | SOLD | WRONG_CATEGORY | OFFENSIVE | OTHER
+  details    String?
+  status     String    @default("OPEN") // OPEN | DISMISSED | ACTIONED
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  @@unique([listingId, reporterId])
+  @@index([status, createdAt])
 }

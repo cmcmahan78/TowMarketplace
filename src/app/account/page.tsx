@@ -7,8 +7,9 @@ import ProfileForm from "@/components/ProfileForm";
 export const metadata = { title: "Account" };
 
 // Phone-friendly account hub (the "Account" tab).
-export default async function Account() {
+export default async function Account({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
   const user = await requireUser("/account");
+  const { reset } = await searchParams;
   const rows: [string, string, typeof Plus][] = [
     ["/sell", "Sell a truck or equipment", Plus],
     ["/dashboard", "My listings", LayoutList],
@@ -20,6 +21,7 @@ export default async function Account() {
   ];
   return (
     <div className="mx-auto max-w-lg px-4 py-6">
+      {reset && <p className="mb-4 rounded-lg bg-green-100 p-3 text-sm text-green-900">Your password was changed. Any other devices have been signed out.</p>}
       <div className="flex items-center gap-3">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand text-xl font-bold text-white">
           {(user.companyName || user.name).slice(0, 1).toUpperCase()}

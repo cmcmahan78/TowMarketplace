@@ -13,7 +13,8 @@ const key = () => {
 };
 
 export async function createSession(userId: string) {
-  const token = await new SignJWT({ sub: userId })
+  const u = await db.user.findUnique({ where: { id: userId }, select: { sessionVersion: true } });
+  const token = await new SignJWT({ sub: userId, v: u?.sessionVersion ?? 0 })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("30d")
@@ -37,7 +38,10 @@ export async function currentUser() {
   try {
     const { payload } = await jwtVerify(token, key());
     if (!payload.sub) return null;
-    return await db.user.findUnique({ where: { id: payload.sub } });
+    const user = await db.user.findUnique({ where: { id: payload.sub } });
+    // A password reset bumps sessionVersion, which signs out every other device.
+    if (!user || (payload.v ?? 0) !== user.sessionVersion) return null;
+    return user;
   } catch {
     return null;
   }

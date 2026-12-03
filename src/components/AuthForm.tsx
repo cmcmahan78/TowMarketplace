@@ -29,6 +29,12 @@ export default function AuthForm({ mode, next, error }: { mode: "login" | "signu
       <div><label className="label">Email</label><input name="email" type="email" required className="input" autoComplete="email" /></div>
       <div><label className="label">Password</label><input name="password" type="password" required minLength={mode === "signup" ? 8 : 1} className="input"
         autoComplete={mode === "login" ? "current-password" : "new-password"} /></div>
+      {mode === "login" && <p className="-mt-2 text-right text-sm"><Link href="/forgot-password" className="text-brand hover:underline">Forgot password?</Link></p>}
+      {mode === "signup" && (
+        <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+          <label>Website<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
+        </div>
+      )}
       {state?.error && <p className="rounded bg-red-100 p-2 text-sm text-red-800">{state.error}</p>}
       <button disabled={pending} className="btn-primary w-full">{pending ? "…" : mode === "login" ? "Log in" : "Create account"}</button>
       <p className="text-center text-sm text-black/60">

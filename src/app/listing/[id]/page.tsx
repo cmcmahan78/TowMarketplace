@@ -11,6 +11,7 @@ import { setListingStatus } from "@/app/actions/listings";
 import Gallery from "@/components/Gallery";
 import SaveButton from "@/components/SaveButton";
 import ViewBeacon from "@/components/ViewBeacon";
+import ReportListing from "@/components/ReportListing";
 import { CheckCircle2, Flame, MapPin, MessageSquare, Phone } from "lucide-react";
 import { DealerBadge, HotBadge, TrendingBadge } from "@/components/Badges";
 import { trendingIds } from "@/lib/trending";
@@ -172,6 +173,7 @@ export default async function ListingPage({ params, searchParams }: P) {
           <p className="px-1 text-xs text-black/50">
             Safety tip: inspect the truck in person, verify the title and VIN, and never wire money to someone you haven&apos;t met.
           </p>
+          {!owner && live && <ReportListing listingId={l.id} loggedIn={!!user} />}
         </aside>
       </div>
 
