@@ -7,6 +7,7 @@ import { allow, TOO_MANY } from "@/lib/ratelimit";
 import { later } from "@/lib/notify";
 import { layout, sendEmail } from "@/lib/email";
 import { REPORT_REASONS } from "@/lib/reports";
+import { env } from "@/lib/env";
 
 type ReportState = { error?: string; done?: boolean } | undefined;
 
@@ -32,7 +33,7 @@ export async function reportListing(_: ReportState, fd: FormData): Promise<Repor
 
   // Let the admins know (only for a new report, and only once email is set up).
   if (!existing) {
-    const admins = (process.env.ADMIN_EMAILS || "").split(",").map((e) => e.trim()).filter(Boolean);
+    const admins = (env("ADMIN_EMAILS") || "").split(",").map((e) => e.trim()).filter(Boolean);
     const appUrl = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
     later(async () => {
       for (const to of admins) {

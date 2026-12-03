@@ -1,12 +1,13 @@
+import { env } from "@/lib/env";
 // Email sending through Resend (https://resend.com). Without RESEND_API_KEY, emails are
 // skipped (and noted in the server log), so the site works before email is set up.
 const API = process.env.RESEND_API_URL || "https://api.resend.com/emails"; // override only for tests
-const FROM = () => process.env.EMAIL_FROM || "TowTruckMarket <notifications@towtruckmarket.com>";
+const FROM = () => env("EMAIL_FROM") || "TowTruckMarket <notifications@towtruckmarket.com>";
 
 export type Email = { to: string; subject: string; html: string; text: string; unsubscribeUrl?: string };
 
 export async function sendEmail(e: Email): Promise<boolean> {
-  const key = process.env.RESEND_API_KEY;
+  const key = env("RESEND_API_KEY");
   if (!key) {
     console.info(`[email skipped: no RESEND_API_KEY] "${e.subject}"`);
     return false;

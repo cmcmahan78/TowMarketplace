@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { fulfillPurchase, renewDealer, stripe, stripeEnabled } from "@/lib/payments";
 import { db } from "@/lib/db";
+import { env } from "@/lib/env";
 
 export async function POST(req: Request) {
-  if (!stripeEnabled() || !process.env.STRIPE_WEBHOOK_SECRET) return new NextResponse("Stripe not configured", { status: 400 });
+  if (!stripeEnabled() || !env("STRIPE_WEBHOOK_SECRET")) return new NextResponse("Stripe not configured", { status: 400 });
   let event: Stripe.Event;
   try {
-    event = stripe().webhooks.constructEvent(await req.text(), req.headers.get("stripe-signature") ?? "", process.env.STRIPE_WEBHOOK_SECRET);
+    event = stripe().webhooks.constructEvent(await req.text(), req.headers.get("stripe-signature") ?? "", env("STRIPE_WEBHOOK_SECRET")!);
   } catch {
     return new NextResponse("Bad signature", { status: 400 });
   }

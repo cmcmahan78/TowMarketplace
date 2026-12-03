@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { createSession } from "@/lib/auth";
-import { GOOGLE, OAUTH_COOKIE, appUrl, googleEnabled, redirectUri, safeNext } from "@/lib/google";
+import { GOOGLE, OAUTH_COOKIE, appUrl, googleClientId, googleClientSecret, googleEnabled, redirectUri, safeNext } from "@/lib/google";
 
 type GoogleUser = { sub: string; email?: string; email_verified?: boolean; name?: string; given_name?: string };
 
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      code, client_id: process.env.GOOGLE_CLIENT_ID!, client_secret: process.env.GOOGLE_CLIENT_SECRET!,
+      code, client_id: googleClientId()!, client_secret: googleClientSecret()!,
       redirect_uri: redirectUri(), grant_type: "authorization_code", code_verifier: saved.verifier,
     }),
   });

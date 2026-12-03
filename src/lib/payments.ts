@@ -2,10 +2,10 @@ import Stripe from "stripe";
 import { db } from "./db";
 import { later, notifyContactUnlocked, notifyListingPublished } from "./notify";
 import { BOOSTS, DEALER_PLAN, LISTING_PLANS, type BoostKind, type ListingPlanKey } from "./pricing";
+import { env } from "@/lib/env";
 
-// STRIPE_SECRET_KEY is the standard name; "Stripe_Secret_Key" is accepted too (it's how the key was
-// first saved in Vercel, and Vercel doesn't allow renaming protected settings).
-const stripeKey = () => process.env.STRIPE_SECRET_KEY || process.env.Stripe_Secret_Key;
+// Any capitalization works (the key was first saved in Vercel as "Stripe_Secret_Key").
+const stripeKey = () => env("STRIPE_SECRET_KEY");
 export const stripeEnabled = () => !!stripeKey();
 /** Demo payments (the "simulate payment" button) are for local testing only, never on the live site. */
 export const demoPaymentsAllowed = () => !stripeEnabled() && (process.env.NODE_ENV !== "production" || process.env.ALLOW_DEMO_PAYMENTS === "1");

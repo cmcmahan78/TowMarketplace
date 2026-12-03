@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import { db } from "./db";
+import { env } from "@/lib/env";
 
 const COOKIE = "ttm_session";
 const key = () => {
@@ -55,7 +56,7 @@ export async function requireUser(next = "/dashboard") {
 
 export function isAdmin(email: string | undefined | null) {
   if (!email) return false;
-  return (process.env.ADMIN_EMAILS || "")
+  return (env("ADMIN_EMAILS") || "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .includes(email.toLowerCase());

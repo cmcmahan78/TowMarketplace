@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
-import { GOOGLE, OAUTH_COOKIE, appUrl, googleEnabled, redirectUri, safeNext } from "@/lib/google";
+import { GOOGLE, OAUTH_COOKIE, appUrl, googleClientId, googleEnabled, redirectUri, safeNext } from "@/lib/google";
 
 // Step 1: send the browser to Google's account chooser.
 export async function GET(req: Request) {
@@ -13,7 +13,7 @@ export async function GET(req: Request) {
 
   const url = new URL(GOOGLE.authUrl);
   url.search = new URLSearchParams({
-    client_id: process.env.GOOGLE_CLIENT_ID!,
+    client_id: googleClientId()!,
     redirect_uri: redirectUri(),
     response_type: "code",
     scope: "openid email profile",
